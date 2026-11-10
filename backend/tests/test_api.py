@@ -217,6 +217,40 @@ def test_provider_settings_and_mcp_allowlist(client):
     assert result.status_code == 201, result.text
 
 
+def test_mcp_allowlist_error_identifies_missing_host_and_configuration(client, app):
+    register(client)
+    payload = {"name": "LangChain Docs", "url": "https://docs.langchain.com/mcp"}
+    app.state.settings.allowed_mcp_hosts = []
+    rejected = client.post("/api/extensions/mcp", json=payload)
+    assert rejected.status_code == 400
+    assert "docs.langchain.com" in rejected.json()["detail"]
+    assert "ALLOWED_MCP_HOSTS" in rejected.json()["detail"]
+    assert "未加入服务器允许列表" in rejected.json()["detail"]
+    assert "重新加载应用环境配置" in rejected.json()["detail"]
+    assert client.get("/api/extensions").json()["mcp_servers"] == []
+
+    # Simulate the configured allowlist loaded after an administrator restarts.
+    app.state.settings.allowed_mcp_hosts = ["mcp.example.com", "docs.langchain.com"]
+    created = client.post("/api/extensions/mcp", json=payload)
+    assert created.status_code == 201, created.text
+    item = client.get(f"/api/extensions/{created.json()['id']}").json()
+    assert item["url"] == payload["url"]
+    assert item["token_env"] is None
+    endpoint = f"/api/extensions/mcp/{item['id']}"
+    assert client.patch(endpoint, json={"url": payload["url"]}).status_code == 200
+    assert client.post(
+        "/api/extensions/mcp", json={"name": "Existing", "url": "https://mcp.example.com/mcp"}
+    ).status_code == 201
+
+    app.state.settings.allowed_mcp_hosts = ["mcp.example.com"]
+    rejected = client.patch(endpoint, json={"url": payload["url"]})
+    assert rejected.status_code == 400
+    assert "docs.langchain.com" in rejected.json()["detail"]
+    assert client.post(
+        "/api/extensions/mcp", json={**payload, "url": "https://docs.langchain.com.evil.test/mcp"}
+    ).status_code == 400
+
+
 def test_skills_persist_and_user_preferences_are_independent(client):
     register(client)
     result = client.post(
