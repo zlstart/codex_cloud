@@ -164,6 +164,46 @@ try {
     null,
     "clearing credentials sends null",
   );
+  await page
+    .getByRole("button", { name: "连接 MCP", exact: true })
+    .first()
+    .click();
+  const addedMcp = page.getByRole("dialog", { name: "添加连接", exact: true });
+  const connectionHelp = await addedMcp.locator(".admin-note").innerText();
+  assert.match(connectionHelp, /ALLOWED_MCP_HOSTS/);
+  assert.match(connectionHelp, /保留已有域名，用英文逗号分隔，并重启应用/);
+  assert.match(connectionHelp, /docs\.langchain\.com/);
+  assert.match(connectionHelp, /访问令牌环境变量留空/);
+  await addedMcp.getByLabel("连接名称").fill("LangChain 文档");
+  await addedMcp
+    .getByLabel("MCP 服务地址")
+    .fill("https://docs.langchain.com/mcp");
+  await page.screenshot({
+    path: `${artifactDirectory}/mcp-connection-guidance-desktop.png`,
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+    "MCP setup guidance must not overflow on mobile",
+  );
+  await page.screenshot({
+    path: `${artifactDirectory}/mcp-connection-guidance-mobile.png`,
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await addedMcp.getByRole("button", { name: "保存配置" }).click();
+  await page.getByText("已保存「LangChain 文档」").waitFor();
+  const savedMcp = definitions.find(
+    (definition) => definition.name === "LangChain 文档",
+  );
+  assert.equal(savedMcp.url, "https://docs.langchain.com/mcp");
+  assert.equal(savedMcp.token_env, null, "public MCP creation needs no token");
   await page.getByRole("tab", { name: /子代理/ }).click();
   await page
     .getByRole("button", { name: "添加子代理", exact: true })
@@ -181,13 +221,16 @@ try {
   await child.getByRole("checkbox", { name: /业务数据库/ }).check();
   await child.getByRole("button", { name: "保存配置" }).click();
   await page.getByRole("button", { name: "查看 数据分析师" }).waitFor();
-  assert.deepEqual(definitions[2].config, {
-    instructions: "验证表格数据，并交回结论与产物路径。",
-    model: "specialist-model",
-    max_turns: 12,
-    skill_ids: ["skill1"],
-    mcp_server_ids: ["mcp1"],
-  });
+  assert.deepEqual(
+    definitions.find((definition) => definition.name === "数据分析师").config,
+    {
+      instructions: "验证表格数据，并交回结论与产物路径。",
+      model: "specialist-model",
+      max_turns: 12,
+      skill_ids: ["skill1"],
+      mcp_server_ids: ["mcp1"],
+    },
+  );
   await page.reload();
   await page.getByRole("button", { name: "能力中心", exact: true }).click();
   await page.getByRole("tab", { name: /子代理/ }).click();

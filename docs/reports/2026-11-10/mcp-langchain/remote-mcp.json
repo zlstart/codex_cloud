@@ -1,0 +1,45 @@
+{
+  "checked_at_utc": "2026-11-10T09:18:45.675933+00:00",
+  "endpoint": "https://docs.langchain.com/mcp",
+  "versions": {
+    "openai-agents": "0.24.0",
+    "mcp": "2.3.0",
+    "httpx2": "2.16.0"
+  },
+  "sdk_source": "agents/mcp/server.py (installed openai-agents 0.24.0)",
+  "http_client_factory": "app.runtime._mcp_http_client",
+  "native_connect": "passed",
+  "native_tools_list": "passed",
+  "tool_names": [
+    "search_docs_by_lang_chain",
+    "query_docs_filesystem_docs_by_lang_chain",
+    "submit_feedback"
+  ],
+  "native_tools_call": {
+    "tool": "search_docs_by_lang_chain",
+    "arguments": {
+      "query": "MCP client transports"
+    },
+    "isError": false,
+    "content_blocks": 10
+  },
+  "transport_settings": {
+    "timeout": 120,
+    "sse_read_timeout": 300,
+    "client_session_timeout_seconds": 300,
+    "max_retry_attempts": 0,
+    "max_list_pages": 100,
+    "follow_redirects": false,
+    "max_redirects": 0
+  },
+  "manual_http_probe": {
+    "GET": "405 Method not allowed (expected POST-only endpoint)",
+    "initialize": "200 text/event-stream; protocolVersion 2025-03-26; Docs by LangChain 1.0.0",
+    "server/discover": "200 text/event-stream; JSON-RPC -32601 Method not found (SDK fallback passed)",
+    "notifications/initialized": "202",
+    "tools/list": "200 text/event-stream; 3 tools",
+    "tools/call": "200 text/event-stream; search returns documentation text"
+  },
+  "authentication": "No token or API key used",
+  "limitations": "Direct SDK transport/list/search verification only; no model provider call, browser workflow or deployment performed."
+}

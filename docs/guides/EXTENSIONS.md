@@ -46,6 +46,22 @@
 
 MCP allowlist 仅约束 MCP 连接，沙箱普通网络默认启用。工具拒绝后，助手不得通过 Shell 改发请求绕过该审批。远端 MCP 服务仍需实施自身访问控制；组织共享 token 不会自动变成当前员工的业务身份。当前没有 MCP OAuth 登录、stdio 进程或自动安装流程。
 
+### 添加 LangChain 文档 MCP
+
+服务地址填写 `https://docs.langchain.com/mcp`，访问令牌环境变量留空。此公开服务使用 Streamable HTTP，不需要模型 API 密钥或 MCP token 来连接和搜索文档。
+
+如果添加时提示域名尚未获允许，在**后端服务器**的 `.env` 中配置：
+
+```dotenv
+ALLOWED_MCP_HOSTS=docs.langchain.com
+```
+
+若已有其他允许域名，将 `docs.langchain.com` 追加到列表，例如 `ALLOWED_MCP_HOSTS=mcp.example.com,docs.langchain.com`；只填域名，不填 `https://` 或 `/mcp`。新的 `.env.example` 已包含 LangChain 域名；更新源码不会覆盖已有 `.env`，显式空列表仍拒绝所有 MCP。
+
+使新环境变量生效后再添加连接：开发环境停止并重新运行 `./scripts/dev.sh`；Docker Compose 使用 `docker compose up -d --force-recreate app` 重建应用容器（仅 `docker compose restart` 不会重新读取 `.env`）。保留现有数据目录和卷。
+
+直接在浏览器打开 `/mcp` 得到 HTTP 405 不能证明服务不可用：浏览器发出 GET，MCP 初始化、列工具和调用工具使用 POST。添加成功只表示配置已保存；实际连接和远程工具调用在任务运行时进行，仍受原有审批控制。2026-11-10 的真实 SDK 连接、工具列表及文档搜索均已通过，见[验证报告](../reports/2026-11-10/mcp-langchain/README.md)。
+
 ## 子代理
 
 管理员配置名称、职责说明、指令、可选模型、最大轮数，以及该助手需要的 Skill ID / MCP ID。未指定模型时继承主模型。示例职责：

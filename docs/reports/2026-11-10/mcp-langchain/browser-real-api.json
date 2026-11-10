@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-11-10T09:22:51.298Z",
+  "baseURL": "http://127.0.0.1:5173",
+  "backend": "real isolated SQLite / FastAPI; no API mocking",
+  "model_calls": 0,
+  "checks": [
+    "Browser registration creates isolated administrator",
+    "Real POST /api/extensions/mcp returns 201 with blank token",
+    "Reload restores persisted LangChain URL and empty token",
+    "Real PATCH returns 200; GET confirms edited name, URL and empty token"
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/extensions",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/extensions/mcp",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/extensions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/extensions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/extensions/e85e1a3031df4289847f8507e3535ef2",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/extensions/mcp/e85e1a3031df4289847f8507e3535ef2",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/extensions",
+      "status": 200
+    }
+  ],
+  "page_errors": [],
+  "limitations": "MCP definition UI/API persistence only. Real remote MCP initialize/list/search verified separately; no model provider or production deployment exercised."
+}

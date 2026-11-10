@@ -231,9 +231,17 @@ export function CapabilityEditor({
               <div>
                 <strong>Streamable HTTP 连接</strong>
                 <p>
-                  使用已加入服务器允许列表的 HTTPS
-                  服务。工具调用会展示参数，并等待你的确认。
+                  使用 HTTPS 服务。请部署管理员将服务域名加入服务器的
+                  <code>ALLOWED_MCP_HOSTS</code>
+                  ，保留已有域名，用英文逗号分隔，并重启应用后再添加连接。
                 </p>
+                <p>
+                  例如 LangChain 文档：
+                  <code>https://docs.langchain.com/mcp</code>
+                  ，允许域名填写 <code>docs.langchain.com</code>
+                  ，访问令牌环境变量留空。
+                </p>
+                <p>工具调用会展示参数，并等待你的确认。</p>
               </div>
             </div>
           </>

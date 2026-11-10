@@ -109,10 +109,14 @@ def validate_mcp_url(url: str, allowed_hosts: list[str]) -> str:
         or parsed.fragment
         or parsed.query
         or port not in (None, 443)
-        or hostname not in allowed
     ):
         raise ValueError(
-            "MCP 必须使用 HTTPS，域名必须列入 ALLOWED_MCP_HOSTS；地址不能含凭据、查询参数或非标准端口。"
+            "MCP 必须使用 HTTPS；地址不能含凭据、查询参数、片段或非标准端口。"
+        )
+    if hostname not in allowed:
+        raise ValueError(
+            f"MCP 域名 {hostname} 尚未获允许。请管理员在服务器 ALLOWED_MCP_HOSTS 中追加 "
+            f"{hostname} 并重启应用；保留已有域名，多个域名用逗号分隔。"
         )
     return url
 

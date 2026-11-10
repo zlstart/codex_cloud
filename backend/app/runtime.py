@@ -242,6 +242,16 @@ async def run_agent(
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise AgentRuntimeError("任务执行限制必须为正整数。")
 
+    extensions = [item for item in config.extensions if item.get("enabled", True)]
+    for extension in extensions:
+        if extension.get("type") == "mcp":
+            try:
+                validate_mcp_url(extension["url"], config.allowed_mcp_hosts)
+            except ValueError as exc:
+                # Configuration can change after saving a connection. Preserve
+                # the safe, actionable policy error before creating a sandbox.
+                raise AgentRuntimeError(str(exc)) from exc
+
     async def execute() -> str:
         async with AsyncExitStack() as stack:
             tracing = stack.enter_context(run_trace(config))
@@ -294,17 +304,15 @@ async def run_agent(
             events = RuntimeEvents(
                 emit, artifacts=artifacts, compaction_threshold=config.compaction_threshold
             )
-            extensions = [item for item in config.extensions if item.get("enabled", True)]
             servers = {}
             for extension in extensions:
                 if extension.get("type") != "mcp":
                     continue
-                url = validate_mcp_url(extension["url"], config.allowed_mcp_hosts)
                 try:
                     server = MCPServerStreamableHttp(
                         name=extension["id"],
                         params={
-                            "url": url,
+                            "url": extension["url"],
                             "headers": mcp_headers(extension["id"], extension.get("token_env")),
                             "timeout": config.mcp_timeout_seconds,
                             "sse_read_timeout": config.mcp_session_timeout_seconds,
