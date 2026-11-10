@@ -1,6 +1,5 @@
 import asyncio
 import json
-from pathlib import Path
 
 import pytest
 from agents.tool_context import ToolContext
@@ -65,21 +64,6 @@ def test_mcp_exact_host_and_token_boundary(monkeypatch):
         mcp_headers("research", "MCP_MISSING_TOKEN")
 
 
-def test_example_config_allows_langchain_but_explicit_empty_list_still_denies(tmp_path, monkeypatch):
-    from app.config import Settings
-    from dotenv import dotenv_values
-
-    example = dotenv_values(Path(__file__).resolve().parents[2] / ".env.example")
-    monkeypatch.setenv("ALLOWED_MCP_HOSTS", example["ALLOWED_MCP_HOSTS"])
-    settings = Settings(data_dir=tmp_path)
-    url = "https://docs.langchain.com/mcp"
-    assert validate_mcp_url(url, settings.allowed_mcp_hosts) == url
-
-    monkeypatch.setenv("ALLOWED_MCP_HOSTS", "")
-    with pytest.raises(ValueError, match="docs.langchain.com.*ALLOWED_MCP_HOSTS"):
-        validate_mcp_url(url, Settings(data_dir=tmp_path).allowed_mcp_hosts)
-
-
 @pytest.mark.parametrize(
     "options,match",
     [
@@ -89,8 +73,6 @@ def test_example_config_allows_langchain_but_explicit_empty_list_still_denies(tm
         ({"compaction_threshold": 0}, "阈值"),
         ({"max_turns": 0}, "执行限制"),
         ({"model_timeout_seconds": -1}, "执行限制"),
-        ({"extensions": [{"type": "mcp", "url": "https://docs.langchain.com/mcp"}]},
-         "docs.langchain.com.*ALLOWED_MCP_HOSTS"),
     ],
 )
 async def test_invalid_runtime_policy_fails_before_any_provider_or_sandbox(

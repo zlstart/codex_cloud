@@ -21,8 +21,6 @@ Audit completed against SDK **0.24.0**, starting from commit `3998b92`. Official
 
 Implementation and verification notes:
 
-- LangChain MCP configuration audit (2026-11-10): checked current official [MCP guide](https://openai.github.io/openai-agents-python/mcp/) and installed SDK 0.24.0 `agents/mcp/server.py`, `agents/mcp/util.py`. Retain `MCPServerStreamableHttp`, the SDK's MCP v2 discovery/legacy initialization fallback, tool-name shortening, native approval, and the existing no-redirect HTTP factory. The real `https://docs.langchain.com/mcp` connects, lists three tools and returns documentation from a read-only search without credentials. The reproduced add-time rejection is the application's empty host allowlist, not an SDK transport failure. The example environment now explicitly allows that host; existing deployments must append it themselves. Application-owned URL validation reports the exact missing host, and runtime policy validation occurs before sandbox creation so a later allowlist change remains an actionable MCP error. See [verification evidence](../reports/2026-11-10/mcp-langchain/README.md).
-
 - The empty-installation model default is aligned with SDK 0.24: `gpt-5.6-luna`. Existing administrator/environment model choices retain precedence.
 
 - Native `Filesystem`, `Shell`, `Skills`, `DockerSandboxClient` exercised in real Docker. Python execution now uses native `exec_command`; no custom tool loop or host-execution fallback remains.

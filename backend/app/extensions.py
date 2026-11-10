@@ -115,8 +115,9 @@ def validate_mcp_url(url: str, allowed_hosts: list[str]) -> str:
         )
     if hostname not in allowed:
         raise ValueError(
-            f"MCP 域名 {hostname} 尚未获允许。请管理员在服务器 ALLOWED_MCP_HOSTS 中追加 "
-            f"{hostname} 并重启应用；保留已有域名，多个域名用逗号分隔。"
+            f"MCP 域名 {hostname} 未加入服务器允许列表 ALLOWED_MCP_HOSTS。"
+            "请管理员追加该域名（保留已有域名，多个域名用英文逗号分隔），"
+            "重新加载应用环境配置后重试。"
         )
     return url
 

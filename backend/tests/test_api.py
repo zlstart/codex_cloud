@@ -217,7 +217,7 @@ def test_provider_settings_and_mcp_allowlist(client):
     assert result.status_code == 201, result.text
 
 
-def test_langchain_mcp_requires_explicit_host_then_can_be_added_and_edited(client, app):
+def test_mcp_allowlist_error_identifies_missing_host_and_configuration(client, app):
     register(client)
     payload = {"name": "LangChain Docs", "url": "https://docs.langchain.com/mcp"}
     app.state.settings.allowed_mcp_hosts = []
@@ -225,7 +225,8 @@ def test_langchain_mcp_requires_explicit_host_then_can_be_added_and_edited(clien
     assert rejected.status_code == 400
     assert "docs.langchain.com" in rejected.json()["detail"]
     assert "ALLOWED_MCP_HOSTS" in rejected.json()["detail"]
-    assert "重启" in rejected.json()["detail"]
+    assert "未加入服务器允许列表" in rejected.json()["detail"]
+    assert "重新加载应用环境配置" in rejected.json()["detail"]
     assert client.get("/api/extensions").json()["mcp_servers"] == []
 
     # Simulate the configured allowlist loaded after an administrator restarts.
