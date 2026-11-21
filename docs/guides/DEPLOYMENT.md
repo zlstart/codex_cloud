@@ -105,10 +105,14 @@ location / {
 | `AGENT_COMPACTION_THRESHOLD` | 原生压缩阈值，默认 32000，需适合目标模型上下文 |
 | `AGENT_MAX_TURNS` | 主代理最大轮数，默认 200；代码生成、自检及多格式产物可能需要多轮工具往返，仍受总时间上限约束 |
 | `AGENT_TIMEOUT_SECONDS` | 单次任务最长时间，默认 7200 秒，包含等待审批；复杂代码及多格式报告需要更长生成时间，用户仍可随时停止任务 |
-| `AGENT_TRACING_ENABLED` | 默认 `false`；设置 `true` 启用 SDK 原生 OpenAI Traces |
-| `OPENAI_TRACING_API_KEY` | 独立的 OpenAI 项目密钥；留空时使用 `OPENAI_API_KEY`，不会使用第三方 `AGENT_API_KEY` |
+| `AGENT_TRACING_ENABLED` | 默认 `true`；配置项目凭据后将 SDK 原生追踪导出到 Langfuse；可设为 `false` 关闭 |
+| `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Langfuse 项目凭据，与模型密钥独立；不会回退到 `OPENAI_API_KEY` 或 `AGENT_API_KEY` |
+| `LANGFUSE_BASE_URL` | Langfuse 服务地址，默认 `https://cloud.langfuse.com`；本地部署见下方指南 |
+| `LANGFUSE_PUBLIC_BASE_URL` | 可选浏览器访问地址；容器内部导出地址与用户访问地址不同时配置 |
+| `LANGFUSE_PROJECT_ID` | 可选项目 ID，用于生成直达追踪的链接 |
+| `LANGFUSE_TRACING_ENVIRONMENT` | 追踪环境名，默认 `development` |
 | `AGENT_TRACING_WORKFLOW_NAME` | 默认 `FAMSUN conversation` |
-| `AGENT_TRACING_INCLUDE_SENSITIVE_DATA` | 默认 `false`；显式开启 SDK 正文采集策略，具体字段受 SDK 与模型协议限制 |
+| `AGENT_TRACING_INCLUDE_SENSITIVE_DATA` | 默认 `true`；记录模型与工具输入输出，可显式设置 `false` 关闭；具体字段受 SDK 与模型协议限制 |
 | `DATA_DIR` | 应用 SQLite 数据库、工作区与本地 SDK 历史目录 |
 | `DATABASE_URL` | 仅支持 SQLite；留空使用 `DATA_DIR/app.db`；可指定 `sqlite:////absolute/path/app.db` |
 | `ALLOWED_MCP_HOSTS` | MCP HTTPS 主机允许列表，逗号分隔 |
@@ -132,7 +136,7 @@ docker build -t famsun-sandbox:latest sandbox
 
 ## 备份、升级与重启
 
-OpenAI Traces 使用 SDK 后台导出，配置、隐私策略和第三方 Responses 可观测字段说明见 [追踪指南](TRACING.md)。运行页的追踪链接表示已配置采集，不代表服务端已成功接收；无需为追踪另外部署数据库。
+Langfuse 使用后台批量导出，配置、隐私策略和第三方 Responses 可观测字段说明见 [追踪指南](TRACING.md)。运行页的追踪链接表示已配置采集，不代表服务端已成功接收。可以使用已有 Langfuse 服务，或按 [本地部署指南](LANGFUSE-LOCAL.md) 启动独立监控栈；其数据库、队列和对象存储不替换应用 SQLite，也不挂载到模型沙箱。
 
 一致性备份包含整个 `DATA_DIR`：`app.db`、工作区文件以及 `history/<user>/<session>.sqlite3`。如自定义 `DATABASE_URL` 指向其他 SQLite 文件，也要将该文件纳入备份；Compose 中须额外挂载其所在目录并赋予应用用户写权限。SQLite URL 支持 `sqlite:///` 与 `sqlite+pysqlite:///`，其他数据库或驱动配置会在启动时明确报错，不会自动切换数据库或搬迁数据。
 

@@ -36,16 +36,18 @@ const markdown = [
   "```js\n" + longLine + "\n```",
 ].join("\n\n");
 let sequence = 0;
-const traceId = "trace_" + "a".repeat(32);
+const traceId = "a".repeat(32);
+const traceUrl = `http://localhost:3000/project/famsun/traces/${traceId}`;
 const events = [
   {
     sequence: ++sequence,
     run_id: run.id,
     type: "run.tracing",
     data: {
-      provider: "openai",
+      provider: "langfuse",
       status: "enabled",
       trace_id: traceId,
+      url: traceUrl,
       sensitive_data: false,
     },
     created_at: now,
@@ -143,6 +145,13 @@ await context.route("**/api/**", (route) => {
       provider: { model: "fixture", configured: true },
       sandbox: { backend: "docker", available: true },
       limits: { max_upload_mb: 25 },
+      tracing: {
+        provider: "langfuse",
+        status: "enabled",
+        sensitive_data: false,
+        workflow_name: "FAMSUN conversation",
+        dashboard_url: "http://localhost:3000",
+      },
     });
   if (url.pathname === "/api/sessions") return json(route, [session]);
   if (url.pathname === `/api/sessions/${session.id}`)
@@ -225,11 +234,8 @@ try {
   assert.equal(await page.evaluate(() => window.renderingInjected), undefined);
 
   await page.getByRole("button", { name: "执行记录", exact: true }).click();
-  const traceLink = page.getByRole("link", { name: "查看 OpenAI 追踪" });
-  assert.equal(
-    await traceLink.getAttribute("href"),
-    `https://platform.openai.com/traces/trace?trace_id=${traceId}`,
-  );
+  const traceLink = page.getByRole("link", { name: "查看 Langfuse 追踪" });
+  assert.equal(await traceLink.getAttribute("href"), traceUrl);
   assert.match(
     await page.locator(".run-tracing").innerText(),
     /正文采集：关闭/,
@@ -299,6 +305,13 @@ try {
     animations: "disabled",
     fullPage: true,
   });
+  await page.getByRole("button", { name: "设置", exact: true }).click();
+  const monitoring = page.getByRole("region", { name: "运行监控" });
+  await monitoring.waitFor();
+  assert.match(await monitoring.innerText(), /Langfuse/);
+  assert.match(await monitoring.innerText(), /已启用/);
+  assert.match(await monitoring.innerText(), /正文采集\s*关闭/);
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(
     () => document.querySelector(".sidebar").getBoundingClientRect().right <= 0,

@@ -8,7 +8,8 @@
 | [架构与运行边界](ARCHITECTURE.md) | 会话、执行器、数据流与隔离边界 |
 | [API 与事件契约](API.md) | HTTP API、流式事件和认证规则 |
 | [Skills / MCP / 子代理](EXTENSIONS.md) | 业务能力配置与扩展 |
-| [OpenAI Traces](TRACING.md) | 追踪配置、数据范围与验证边界 |
+| [Langfuse 追踪](TRACING.md) | 模型、工具和任务追踪配置、数据范围与验证边界 |
+| [本地 Langfuse](LANGFUSE-LOCAL.md) | 独立 Compose 部署、初始化、连接与维护 |
 | [SDK 能力复用审计](SDK-CAPABILITY-AUDIT.md) | 原生 SDK 能力选择、依据及已知集成缺口 |
 
 ## 设计与实施计划
@@ -21,3 +22,4 @@
 - [2026-11-03 生产任务验收计划](plans/2026-11-03-production-acceptance.md)
 
 - [2026-11-04 执行稳定性与下载修复计划](plans/2026-11-04-runtime-stability.md)
+- [2026-11-21 工作台样式与 Langfuse](plans/2026-11-21-langfuse-workspace.md)

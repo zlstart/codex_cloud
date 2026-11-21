@@ -77,6 +77,7 @@ from .service import (
     safe_path,
     session_json,
 )
+from .tracing import configure_tracing, shutdown_tracing, tracing_status
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -107,9 +108,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if "process" in locals() and process.returncode is None:
                     process.kill()
                     await process.wait()
-        yield
-        await service.shutdown()
-        database.engine.dispose()
+        tracing_backend = configure_tracing(config)
+        try:
+            yield
+        finally:
+            try:
+                await service.shutdown()
+            finally:
+                try:
+                    await shutdown_tracing(tracing_backend)
+                finally:
+                    database.engine.dispose()
 
     app = FastAPI(
         title="FAMSUN Agent Workspace",
@@ -250,6 +259,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
             "limits": {"max_upload_mb": config.max_upload_mb, "max_turns": config.max_turns},
             "registration_enabled": config.registration_enabled,
+            "tracing": {
+                "provider": "langfuse",
+                "status": tracing_status(config),
+                "sensitive_data": config.tracing_include_sensitive_data,
+                "workflow_name": config.tracing_workflow_name,
+                "dashboard_url": None,
+            },
         }
 
     @app.patch("/api/settings")

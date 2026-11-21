@@ -1,0 +1,320 @@
+{
+  "started_at": "2026-11-21T11:31:59.713Z",
+  "real_provider": true,
+  "real_docker": true,
+  "real_langfuse": true,
+  "browser_errors": [],
+  "health": [
+    {
+      "ok": true,
+      "ms": 2.43
+    }
+  ],
+  "model": "qwen3.8-flash",
+  "verifies_existing_run": true,
+  "run_id": "c2452738001f4c42856f5d5c85d6feb5",
+  "session_id": "fa7e1931a6b14ac3a24a98a9bd811482",
+  "run_started_at": "2026-11-21T11:26:22.895901+00:00",
+  "run_finished_at": "2026-11-21T11:27:02.101641+00:00",
+  "trace": {
+    "provider": "langfuse",
+    "status": "enabled",
+    "trace_id": "c4a352d0e05efbfa9383feb2a0174a1f",
+    "url": "http://127.0.0.1:3000/project/famsun-local/traces/c4a352d0e05efbfa9383feb2a0174a1f",
+    "workflow_name": "FAMSUN conversation",
+    "sensitive_data": true
+  },
+  "events": 72,
+  "tools_completed": 2,
+  "model_responses": 3,
+  "download": {
+    "bytes": 384,
+    "sha256": "e0880dfeb162586c767660df66b9d436b7f74a8d207ef389cb88eabdc2451fb2",
+    "matches_api": true
+  },
+  "langfuse": {
+    "trace_id": "c4a352d0e05efbfa9383feb2a0174a1f",
+    "session_id": "fa7e1931a6b14ac3a24a98a9bd811482",
+    "user_id": "1d67c31778fe49a8b13e90dfc6f47df4",
+    "observations": [
+      {
+        "type": "CHAIN",
+        "name": "sandbox.shutdown",
+        "parent_id": "ad495f74a53b0ebe",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.stop",
+        "parent_id": "ad495f74a53b0ebe",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.cleanup_sessions",
+        "parent_id": "1924740385f91131",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.cleanup",
+        "parent_id": "ad495f74a53b0ebe",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "GENERATION",
+        "name": "response",
+        "parent_id": "c6b269132593c8eb",
+        "model": "qwen3.8-flash",
+        "usage": {
+          "input": 963,
+          "output": 135,
+          "total": 8351,
+          "input_cached_tokens": 7168,
+          "input_cache_creation": 0,
+          "output_reasoning_tokens": 85
+        }
+      },
+      {
+        "type": "CHAIN",
+        "name": "turn",
+        "parent_id": "e37a7af58caca8e6",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.running",
+        "parent_id": "62b1ebe4cac13188",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.prepare_agent",
+        "parent_id": "e37a7af58caca8e6",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "TOOL",
+        "name": "exec_command",
+        "parent_id": "c0b7d5f65ef73c12",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "GENERATION",
+        "name": "response",
+        "parent_id": "c0b7d5f65ef73c12",
+        "model": "qwen3.8-flash",
+        "usage": {
+          "input": 509,
+          "output": 221,
+          "total": 7915,
+          "input_cached_tokens": 7168,
+          "input_cache_creation": 0,
+          "output_reasoning_tokens": 17
+        }
+      },
+      {
+        "type": "CHAIN",
+        "name": "turn",
+        "parent_id": "e37a7af58caca8e6",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.running",
+        "parent_id": "33b5b7eb5218dc8e",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.prepare_agent",
+        "parent_id": "e37a7af58caca8e6",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "TOOL",
+        "name": "exec_command",
+        "parent_id": "53356e14b19915bc",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "GENERATION",
+        "name": "response",
+        "parent_id": "53356e14b19915bc",
+        "model": "qwen3.8-flash",
+        "usage": {
+          "input": 7306,
+          "output": 240,
+          "total": 7611,
+          "input_cached_tokens": 0,
+          "input_cache_creation": 0,
+          "output_reasoning_tokens": 65
+        }
+      },
+      {
+        "type": "CHAIN",
+        "name": "turn",
+        "parent_id": "e37a7af58caca8e6",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "AGENT",
+        "name": "丰尚助手",
+        "parent_id": "63624554ff4475f4",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.running",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.write",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.write",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.write",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.write",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.exec",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.running",
+        "parent_id": "0c50e7f8555a0790",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.prepare_agent",
+        "parent_id": "63624554ff4475f4",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "FAMSUN conversation",
+        "parent_id": "ad495f74a53b0ebe",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "sandbox.start",
+        "parent_id": "ad495f74a53b0ebe",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "AGENT",
+        "name": "FAMSUN conversation",
+        "parent_id": "e0f27b732e4b3ee0",
+        "model": "",
+        "usage": {}
+      },
+      {
+        "type": "CHAIN",
+        "name": "FAMSUN conversation",
+        "parent_id": "4143a51c20989eb8",
+        "model": "",
+        "usage": {}
+      }
+    ],
+    "content_capture": true,
+    "synthetic_prompt_verified": true,
+    "model_output_verified": true
+  },
+  "result": "passed",
+  "finished_at": "2026-11-21T11:32:00.863Z"
+}

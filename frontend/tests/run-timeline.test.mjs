@@ -182,7 +182,10 @@ test("trace metadata survives replay and terminal events without accepting arbit
   assert.equal(state.tracing.trace_id, traceId);
   assert.equal(state.tracing.status, "enabled");
   assert.equal(state.tracing.sensitive_data, false);
-  assert.equal(state.tracing.url, undefined);
+  assert.equal(
+    state.tracing.url,
+    `https://platform.openai.com/traces/trace?trace_id=${traceId}`,
+  );
   assert.deepEqual(replayEvents(events, state), state);
 });
 
@@ -218,6 +221,83 @@ test("tracing config states and invalid trace IDs remain safe during hydration",
     ]).tracing,
     undefined,
   );
+});
+
+test("Langfuse links support cloud and local projects through live updates and replay", () => {
+  const traceId = "a1".repeat(16);
+  for (const url of [
+    `https://cloud.langfuse.com/project/team/traces/${traceId}`,
+    `http://localhost:3000/project/famsun/traces/${traceId}`,
+    `https://monitor.example.com/langfuse/project/team/traces/${traceId}`,
+  ]) {
+    const events = [
+      event(1, "run.tracing", {
+        provider: "langfuse",
+        status: "enabled",
+        trace_id: traceId,
+        url,
+        workflow_name: "FAMSUN conversation",
+        sensitive_data: true,
+      }),
+      event(2, "run.completed"),
+    ];
+    const replayed = replayEvents(events);
+    const live = events.reduce(reduceRunEvent, initialTimeline());
+    assert.equal(replayed.tracing.provider, "langfuse");
+    assert.equal(replayed.tracing.url, url);
+    assert.equal(replayed.tracing.trace_id, traceId);
+    assert.equal(replayed.tracing.sensitive_data, true);
+    assert.deepEqual(replayed, live);
+  }
+});
+
+test("Langfuse links reject credentials, scripts, redirects and mismatched trace identities", () => {
+  const traceId = "a".repeat(32);
+  for (const url of [
+    "javascript:alert(1)",
+    "data:text/html,hello",
+    `//host.test/project/team/traces/${traceId}`,
+    `https://user:password@host.test/project/team/traces/${traceId}`,
+    `https://host.test/project/team/traces/${traceId}?redirect=evil`,
+    `https://host.test/project/team/traces/${traceId}#private`,
+    "https://host.test/project/team/traces/" + "b".repeat(32),
+    `https://host.test/arbitrary/${traceId}`,
+    null,
+  ]) {
+    const state = replayEvents([
+      event(1, "run.tracing", {
+        provider: "langfuse",
+        status: "enabled",
+        trace_id: traceId,
+        url,
+      }),
+    ]);
+    assert.equal(state.tracing.url, null, String(url));
+  }
+  for (const status of ["disabled", "missing_key", "unavailable"]) {
+    const state = replayEvents([
+      event(1, "run.tracing", {
+        provider: "langfuse",
+        status,
+        trace_id: traceId,
+        url: `https://cloud.langfuse.com/project/team/traces/${traceId}`,
+      }),
+    ]);
+    assert.equal(state.tracing.status, status);
+    assert.equal(state.tracing.url, null);
+  }
+  for (const trace_id of ["trace_" + traceId, "A".repeat(32), "../../evil"]) {
+    const state = replayEvents([
+      event(1, "run.tracing", {
+        provider: "langfuse",
+        status: "enabled",
+        trace_id,
+        url: `https://cloud.langfuse.com/project/team/traces/${trace_id}`,
+      }),
+    ]);
+    assert.equal(state.tracing.trace_id, null);
+    assert.equal(state.tracing.url, null);
+  }
 });
 
 test("failed tools retain error payload for readable execution history", () => {

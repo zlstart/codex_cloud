@@ -51,10 +51,15 @@ class RuntimeConfig:
     session_id: str = ""
     user_id: str = ""
     run_id: str = ""
-    tracing_enabled: bool = False
-    tracing_api_key: str = field(default="", repr=False)
+    tracing_enabled: bool = True
+    langfuse_public_key: str = field(default="", repr=False)
+    langfuse_secret_key: str = field(default="", repr=False)
+    langfuse_base_url: str = "https://cloud.langfuse.com"
+    langfuse_project_id: str = ""
+    langfuse_public_base_url: str = ""
+    langfuse_environment: str = "development"
     tracing_workflow_name: str = "FAMSUN conversation"
-    tracing_include_sensitive_data: bool = False
+    tracing_include_sensitive_data: bool = True
     compaction_threshold: int = 32_000
     max_turns: int = 200
     max_runtime_seconds: int = 7200

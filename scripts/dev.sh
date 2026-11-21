@@ -24,6 +24,10 @@ echo 'FAMSUN development: http://localhost:5173'
 echo 'API: http://localhost:8000 · Ctrl+C stops both processes.'
 env_option=()
 [[ ! -f .env ]] || env_option=(--env-file .env)
+if [[ "${FAMSUN_LANGFUSE_LOCAL:-0}" == "1" ]]; then
+  [[ -f .env.langfuse.app ]] || { echo 'Run ./scripts/langfuse.sh init first.' >&2; exit 1; }
+  env_option+=(--env-file .env.langfuse.app)
+fi
 uv run "${env_option[@]}" uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload --reload-dir backend/app &
 backend_pid=$!
 (cd frontend && exec npm run dev -- --host 127.0.0.1) &
