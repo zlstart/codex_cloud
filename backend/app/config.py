@@ -25,16 +25,22 @@ class Settings:
     )
     model: str = field(default_factory=lambda: os.getenv("AGENT_MODEL", "gpt-5.6-luna"))
     api_mode: str = "responses"
-    tracing_enabled: bool = field(default_factory=lambda: flag("AGENT_TRACING_ENABLED"))
-    tracing_api_key: str = field(
-        default_factory=lambda: os.getenv("OPENAI_TRACING_API_KEY") or os.getenv("OPENAI_API_KEY", ""),
-        repr=False,
+    tracing_enabled: bool = field(default_factory=lambda: flag("AGENT_TRACING_ENABLED", True))
+    langfuse_public_key: str = field(default_factory=lambda: os.getenv("LANGFUSE_PUBLIC_KEY", ""), repr=False)
+    langfuse_secret_key: str = field(default_factory=lambda: os.getenv("LANGFUSE_SECRET_KEY", ""), repr=False)
+    langfuse_base_url: str = field(
+        default_factory=lambda: os.getenv("LANGFUSE_BASE_URL", "https://cloud.langfuse.com")
+    )
+    langfuse_project_id: str = field(default_factory=lambda: os.getenv("LANGFUSE_PROJECT_ID", ""))
+    langfuse_public_base_url: str = field(default_factory=lambda: os.getenv("LANGFUSE_PUBLIC_BASE_URL", ""))
+    langfuse_environment: str = field(
+        default_factory=lambda: os.getenv("LANGFUSE_TRACING_ENVIRONMENT", "development")
     )
     tracing_workflow_name: str = field(
         default_factory=lambda: os.getenv("AGENT_TRACING_WORKFLOW_NAME", "FAMSUN conversation")
     )
     tracing_include_sensitive_data: bool = field(
-        default_factory=lambda: flag("AGENT_TRACING_INCLUDE_SENSITIVE_DATA")
+        default_factory=lambda: flag("AGENT_TRACING_INCLUDE_SENSITIVE_DATA", True)
     )
     compaction_threshold: int = field(
         default_factory=lambda: int(os.getenv("AGENT_COMPACTION_THRESHOLD", "32000"))

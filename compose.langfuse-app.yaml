@@ -1,0 +1,17 @@
+# Optional overlay for the existing containerized FAMSUN app.
+# Start scripts/langfuse.sh up before using this file.
+services:
+  app:
+    env_file:
+      - .env.langfuse.app
+    environment:
+      LANGFUSE_BASE_URL: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_BASE_URL: ${LANGFUSE_PUBLIC_BASE_URL:-http://127.0.0.1:3000}
+    networks:
+      - backend
+      - langfuse
+
+networks:
+  langfuse:
+    external: true
+    name: famsun-langfuse

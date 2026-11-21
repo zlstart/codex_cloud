@@ -146,7 +146,7 @@ JSON 分页响应：
 | 事件 | 主要字段与处理 |
 | --- | --- |
 | `run.started` | 任务开始 |
-| `run.tracing` | `provider,status,trace_id,url,workflow_name,sensitive_data`；状态为 `enabled` / `disabled` / `missing_key`，详见 [追踪指南](TRACING.md) |
+| `run.tracing` | `provider,status,trace_id,url,workflow_name,sensitive_data`；新任务的 `provider` 为 `langfuse`，状态为 `enabled` / `disabled` / `missing_key` / `unavailable`；`trace_id` 为 32 位十六进制 OTel trace ID。旧 OpenAI 追踪事件仍可回放，详见 [追踪指南](TRACING.md) |
 | `text.started` | `item_id,phase`，创建文字块 |
 | `text.delta` | `item_id,delta,phase`，追加到相同文字块 |
 | `text.completed` | `item_id,text,phase`，`text` 替换为完整权威文本 |

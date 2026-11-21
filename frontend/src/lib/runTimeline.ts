@@ -1,6 +1,7 @@
 import type {
   ContextTimelineItem,
   RunEvent,
+  RunTracing,
   TextTimelineItem,
   TimelineItem,
   TimelineState,
@@ -21,6 +22,40 @@ function value(data: Record<string, unknown>, key: string): string | undefined {
   return typeof data[key] === "string" && data[key]
     ? (data[key] as string)
     : undefined;
+}
+
+/** Self-hosted Langfuse URLs come from server configuration, never model text. */
+export function safeTraceUrl(
+  provider: RunTracing["provider"],
+  traceId: string | null,
+  candidate: unknown,
+): string | null {
+  if (provider === "openai") {
+    return traceId && /^trace_[a-zA-Z0-9]{32}$/.test(traceId)
+      ? `https://platform.openai.com/traces/trace?trace_id=${traceId}`
+      : null;
+  }
+  if (
+    !traceId ||
+    !/^[a-f0-9]{32}$/.test(traceId) ||
+    typeof candidate !== "string"
+  )
+    return null;
+  try {
+    const url = new URL(candidate);
+    if (
+      !["https:", "http:"].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      !new RegExp(`/project/[^/]+/traces/${traceId}$`).test(url.pathname)
+    )
+      return null;
+    return url.href;
+  } catch {
+    return null;
+  }
 }
 
 function identity(event: RunEvent) {
@@ -237,16 +272,26 @@ export function reduceRunEvent(
     next.status = "running";
   } else if (event.type === "run.tracing") {
     if (
-      data.provider === "openai" &&
-      ["enabled", "disabled", "missing_key"].includes(String(data.status))
+      (data.provider === "langfuse" || data.provider === "openai") &&
+      ["enabled", "disabled", "missing_key", "unavailable"].includes(
+        String(data.status),
+      )
     ) {
+      const pattern =
+        data.provider === "langfuse"
+          ? /^[a-f0-9]{32}$/
+          : /^trace_[a-zA-Z0-9]{32}$/;
+      const traceId =
+        typeof data.trace_id === "string" && pattern.test(data.trace_id)
+          ? data.trace_id
+          : null;
       next.tracing = {
-        provider: "openai",
-        status: data.status as "enabled" | "disabled" | "missing_key",
-        trace_id:
-          typeof data.trace_id === "string" &&
-          /^trace_[a-zA-Z0-9]{32}$/.test(data.trace_id)
-            ? data.trace_id
+        provider: data.provider,
+        status: data.status as RunTracing["status"],
+        trace_id: traceId,
+        url:
+          data.status === "enabled"
+            ? safeTraceUrl(data.provider, traceId, data.url)
             : null,
         workflow_name: value(data, "workflow_name") ?? "",
         sensitive_data: data.sensitive_data === true,

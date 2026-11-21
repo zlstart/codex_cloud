@@ -1,0 +1,139 @@
+{
+  "started_at": "2026-11-21T11:26:22.508Z",
+  "real_provider": true,
+  "real_docker": true,
+  "real_langfuse": true,
+  "browser_errors": [],
+  "health": [
+    {
+      "ok": true,
+      "ms": 4.5
+    },
+    {
+      "ok": true,
+      "ms": 3.68
+    },
+    {
+      "ok": true,
+      "ms": 2.42
+    },
+    {
+      "ok": true,
+      "ms": 2.87
+    },
+    {
+      "ok": true,
+      "ms": 1.86
+    },
+    {
+      "ok": true,
+      "ms": 3.22
+    },
+    {
+      "ok": true,
+      "ms": 9.59
+    },
+    {
+      "ok": true,
+      "ms": 3.28
+    },
+    {
+      "ok": true,
+      "ms": 1.79
+    },
+    {
+      "ok": true,
+      "ms": 2.91
+    },
+    {
+      "ok": true,
+      "ms": 2.28
+    },
+    {
+      "ok": true,
+      "ms": 1.65
+    },
+    {
+      "ok": true,
+      "ms": 1.93
+    },
+    {
+      "ok": true,
+      "ms": 1.6
+    },
+    {
+      "ok": true,
+      "ms": 1.98
+    },
+    {
+      "ok": true,
+      "ms": 1.73
+    },
+    {
+      "ok": true,
+      "ms": 1.37
+    },
+    {
+      "ok": true,
+      "ms": 2.27
+    },
+    {
+      "ok": true,
+      "ms": 2.12
+    },
+    {
+      "ok": true,
+      "ms": 1.52
+    },
+    {
+      "ok": true,
+      "ms": 2.12
+    },
+    {
+      "ok": true,
+      "ms": 1.71
+    },
+    {
+      "ok": true,
+      "ms": 2.24
+    },
+    {
+      "ok": true,
+      "ms": 2.16
+    },
+    {
+      "ok": true,
+      "ms": 1.65
+    },
+    {
+      "ok": true,
+      "ms": 2.16
+    },
+    {
+      "ok": true,
+      "ms": 1.87
+    }
+  ],
+  "model": "qwen3.8-flash",
+  "run_id": "c2452738001f4c42856f5d5c85d6feb5",
+  "session_id": "fa7e1931a6b14ac3a24a98a9bd811482",
+  "trace": {
+    "provider": "langfuse",
+    "status": "enabled",
+    "trace_id": "c4a352d0e05efbfa9383feb2a0174a1f",
+    "url": "http://127.0.0.1:3000/project/famsun-local/traces/c4a352d0e05efbfa9383feb2a0174a1f",
+    "workflow_name": "FAMSUN conversation",
+    "sensitive_data": true
+  },
+  "events": 72,
+  "tools_completed": 2,
+  "model_responses": 3,
+  "download": {
+    "bytes": 384,
+    "sha256": "e0880dfeb162586c767660df66b9d436b7f74a8d207ef389cb88eabdc2451fb2",
+    "matches_api": true
+  },
+  "result": "failed",
+  "error": "Trace must arrive at the real Langfuse server\n+ actual - expected\n\n+ undefined\n- 'c4a352d0e05efbfa9383feb2a0174a1f'\n",
+  "finished_at": "2026-11-21T11:29:04.261Z"
+}

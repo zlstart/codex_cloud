@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  Activity,
   Check,
   CircleHelp,
   Cpu,
@@ -224,6 +225,39 @@ export function SettingsModal({
                 上下文压缩。
               </span>
             </label>
+          </section>
+          <section className="admin-settings-section" aria-label="运行监控">
+            <div className="admin-section-title">
+              <Activity size={18} />
+              <h3>运行监控</h3>
+              <span
+                className={`admin-status ${data?.tracing?.status === "enabled" ? "is-ready" : ""}`}
+              >
+                <i />
+                {data?.tracing?.status === "enabled"
+                  ? "已启用"
+                  : data?.tracing?.status === "missing_key"
+                    ? "等待配置"
+                    : data?.tracing?.status === "unavailable"
+                      ? "暂不可用"
+                      : "未启用"}
+              </span>
+            </div>
+            <div className="admin-setting-row">
+              <div>
+                <strong>Langfuse</strong>
+                <p>查看任务的执行步骤、耗时与模型用量。</p>
+              </div>
+            </div>
+            <div className="admin-setting-meta">
+              <span>
+                正文采集{" "}
+                <b>{data?.tracing?.sensitive_data ? "开启" : "关闭"}</b>
+              </span>
+            </div>
+            <p className="admin-section-description">
+              监控与正文采集默认开启，管理员可在服务器调整采集范围。
+            </p>
           </section>
           <section className="admin-settings-section environment-section">
             <div className="admin-section-title">

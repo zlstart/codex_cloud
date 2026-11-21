@@ -1,0 +1,136 @@
+{
+  "captured_at": "2026-11-21T19:26:30.900442+08:00",
+  "langfuse_version": "4.83.0",
+  "project_id": "famsun-local",
+  "services": [
+    {
+      "service": "langfuse-web",
+      "image": "docker.langfuse.com/langfuse/langfuse:4.83.0@sha256:a91445265d1f5a13d666ef2f1491a437255fb9e5b7a76525d5543e4a4dc030f3",
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 3221225472,
+      "published_ports": {
+        "3000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "3000"
+          }
+        ]
+      },
+      "log_rotation": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    },
+    {
+      "service": "langfuse-worker",
+      "image": "docker.langfuse.com/langfuse/langfuse-worker:4.83.0@sha256:a6eac4bb99df27dd01a090e63d1a54660ba14044ae5e4c1ef1c883cec5d68ee4",
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 3221225472,
+      "published_ports": {},
+      "log_rotation": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    },
+    {
+      "service": "postgres",
+      "image": "postgres:17@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c",
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 1073741824,
+      "published_ports": {},
+      "log_rotation": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    },
+    {
+      "service": "clickhouse",
+      "image": "clickhouse/clickhouse-server:26.3.62.3@sha256:de3e47c64078aa196dae2349e048fc98ba81947f651f5c20e06e46baea8ae40a",
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 3221225472,
+      "published_ports": {},
+      "log_rotation": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    },
+    {
+      "service": "redis",
+      "image": "redis:7@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90",
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 536870912,
+      "published_ports": {},
+      "log_rotation": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    },
+    {
+      "service": "minio",
+      "image": "cgr.dev/chainguard/minio@sha256:e9cf6b99c226e9539ed0f14b6f00e37b07da153c7ba1f4f8709c807574b471ec",
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 1073741824,
+      "published_ports": {
+        "9000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "9090"
+          }
+        ]
+      },
+      "log_rotation": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    }
+  ],
+  "project_api_authentication": "passed via scripts/langfuse.sh check",
+  "model_credentials_present_in_stack": false,
+  "docker_socket_mounted_in_stack": false,
+  "bootstrap_security_tests": "5 passed",
+  "compose_overlay": "validated internal/public addresses, both networks, no server credentials in app",
+  "startup_fixes": [
+    "Made public ClickHouse XML readable by UID 101, including restrictive checkout umask",
+    "Set Node HOSTNAME=0.0.0.0 so loopback health probes reach web and worker"
+  ],
+  "live_ingestion_diagnostic": {
+    "application_trace_id": "c4a352d0e05efbfa9383feb2a0174a1f",
+    "application_events_full_records": 36,
+    "probe_events_full_records": 3,
+    "otel_queue_job_counter": 7,
+    "otel_queue_waiting": 0,
+    "otel_queue_active": 0,
+    "otel_queue_failed": 0,
+    "result": "OTLP ingestion and persistence confirmed; legacy trace API reads empty legacy tables. Use /api/public/v2/observations."
+  }
+}

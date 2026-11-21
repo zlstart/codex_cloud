@@ -3,7 +3,7 @@
   gap: 9px;
 }
 .capabilities-emblem > span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.12em;
 }
@@ -21,7 +21,7 @@
   padding-top: 19px;
 }
 .capability-tab-description > span:last-child {
-  color: #8b96a6;
+  color: #65758b;
   white-space: nowrap;
 }
 .capability-notice {
@@ -45,7 +45,7 @@
   border-color: #e1def5;
 }
 .capability-builtin {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
   color: #7b8798;
   background: #eff2f6;
@@ -90,7 +90,7 @@
 }
 .capability-editor-heading b {
   color: #a57239;
-  font-size: 10px;
+  font-size: 12px;
   background: #fff1df;
   border-radius: 4px;
   padding: 3px 6px;
@@ -118,8 +118,8 @@
 .capability-view-toggle > button {
   border: 0;
   background: transparent;
-  color: #8390a2;
-  font-size: 11px;
+  color: #65758b;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -144,8 +144,8 @@
 }
 .capability-input-caption {
   text-align: right;
-  font-size: 10px;
-  color: #8b96a6;
+  font-size: 12px;
+  color: #65758b;
   margin: 7px 0 18px;
 }
 .capability-markdown {
@@ -209,9 +209,9 @@
 }
 .capability-selection legend > span {
   font-weight: 400;
-  color: #97a0ae;
+  color: #65758b;
   margin-left: 10px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .capability-selection-list {
   display: grid;
@@ -239,8 +239,8 @@
 }
 .capability-selection-list small {
   display: block;
-  color: #929cad;
-  font-size: 10px;
+  color: #65758b;
+  font-size: 12px;
   margin-top: 4px;
 }
 .capability-selection:disabled label {
@@ -280,17 +280,17 @@
     flex-direction: column;
     gap: 5px;
     padding-top: 15px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .capability-tab-description > span:last-child {
-    font-size: 10px;
+    font-size: 12px;
   }
   .capability-actions {
     gap: 4px;
   }
   .capability-actions .icon-button {
-    width: 28px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
     padding: 5px;
   }
   .capability-switch {
