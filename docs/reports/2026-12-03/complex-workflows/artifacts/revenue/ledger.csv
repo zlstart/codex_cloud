@@ -1,0 +1,8 @@
+id,region,kind,units,price_cents
+N1,North,sale,3,999
+N2,North,sale,2,1500
+S1,South,sale,4,725
+N1,North,sale,3,999
+E1,East,sale,1,3000
+N3,North,credit,1,999
+S2,South,credit,2,725

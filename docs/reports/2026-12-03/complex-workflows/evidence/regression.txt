@@ -1,0 +1,46 @@
+./scripts/check.sh
+All checks passed!
+262 passed in 32.20s
+✓ built in 6.64s
+
+npm run test:ui
+PASS: mobile welcome/overflow, session-switch draft isolation, remote-image privacy, inline artifact mapping, persisted execution history, in-flight draft edits, explicit task cancellation
+
+npm run test:timeline
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+PASS: chronological SSE, same-name concurrent tools, replay dedupe/pagination, child attribution, separate authoritative final, collapsible process, reader-controlled scroll, mobile layout
+PASS: delayed approval success/error isolation, terminal composer recovery, preserved final/draft, manual sync and automatic retry
+PASS: native EventSource resumes after EOF then HTTP 503 at the last processed cursor; complete text, terminal state and history are preserved
+PASS: leaving a disconnected run removes the connection notice and cancels the pending reconnect
+PASS: context status live SSE and identical history; scoped updates; honest missing usage; no per-response alerts; desktop/mobile; no console errors
+
+npm run test:previews
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+PASS: workspace all/upload/output filters/counts/keyboard/empty state; Excel pagination, Markdown/source, isolated HTML, quoted CSV, PDF, DOCX, image cleanup, code/JSON highlighting, UTF-16 text, binary rejection, retry, preview truncation, downloads, Escape, mobile overflow
+PASS authored fixture: inline scripts/events and full bounded HTML; opaque parent isolation; fetch/images/frames/self-navigation blocked before network
+PASS: preview loads during revision bursts, converges to latest equal-size revision, preserves the selected sheet, page and keyboard focus, clamps removed pages/sheets, and initializes refreshed HTML with real layout
+
+npm run test:rendering
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+PASS: highlighted Markdown, safe/plain fallbacks, exact copy, structured shell/patch/JSON results, failure statuses, full scrollable output, mobile layout
+PASS: open preview follows equal-size revisions and appended content; one updated file card
+PASS: live removal survives replay; the global list follows creation, revision, download and removal; successful conversation deletion removes its files, and failed deletions or session-list requests preserve existing files
+
+npm run test:capabilities
+PASS: capability CRUD payloads/persistence, save errors, builtin protections, member read-only, personal toggles, safe Markdown preview, subagent scope, Responses/compaction settings, keyboard tabs and mobile overflow (mock API)
+
+node tests/artifact-downloads.mjs
+PASS list: exact HTML/Chinese filename, expired login and missing-file feedback, retry, pending downloads survive closing/filtering, ownership and sandbox
+PASS modal: exact HTML/Chinese filename, expired login and missing-file feedback, retry, pending downloads survive closing/filtering, ownership and sandbox
+
+PYTHONPATH=backend .venv/bin/python tests/docker_smoke.py
+PASS: native exec/patch/file/image/Skills, limits, isolated chats, outbound HTTPS
+PASS: persistent files, refreshed skill staging, removed containers
+PASS: cancellation terminates native PTY and removes container
+PASS: aggregate quota stops native execution and removes container

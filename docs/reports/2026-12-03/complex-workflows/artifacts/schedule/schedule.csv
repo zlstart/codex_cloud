@@ -1,0 +1,7 @@
+task,days,dependencies
+F,2,D|E
+C,4,A
+B,2,A
+E,2,C
+A,3,
+D,5,B

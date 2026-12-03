@@ -1,0 +1,44 @@
+{
+  "balances": {
+    "W1/A": {
+      "closing": 13,
+      "variance": -2,
+      "opening": 12,
+      "physical": 11,
+      "in_qty": 5,
+      "out_qty": 4
+    },
+    "W2/A": {
+      "closing": 8,
+      "variance": 0,
+      "opening": 6,
+      "physical": 8,
+      "in_qty": 4,
+      "out_qty": 2
+    },
+    "W2/B": {
+      "closing": 12,
+      "variance": 1,
+      "opening": 9,
+      "physical": 13,
+      "in_qty": 6,
+      "out_qty": 3
+    },
+    "W1/B": {
+      "closing": 6,
+      "variance": 0,
+      "opening": 10,
+      "physical": 6,
+      "in_qty": 2,
+      "out_qty": 6
+    }
+  },
+  "posted_events": 6,
+  "duplicate_ids": [
+    "e2"
+  ],
+  "void_ids": [
+    "e5"
+  ],
+  "total_variance": -1
+}

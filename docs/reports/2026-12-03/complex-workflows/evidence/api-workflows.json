@@ -1,0 +1,218 @@
+[
+  {
+    "name": "Same-named workbooks across two sessions",
+    "test": "test_long_named_workbooks_can_be_previewed_and_managed_independently",
+    "transport": "Uvicorn / TCP over loopback",
+    "provider": "not used",
+    "result": "passed",
+    "http": [
+      {
+        "method": "DELETE",
+        "route": "/api/sessions/{id}",
+        "status": 200,
+        "requests": 1
+      },
+      {
+        "method": "GET",
+        "route": "/api/files",
+        "status": 200,
+        "requests": 2
+      },
+      {
+        "method": "GET",
+        "route": "/api/files/{id}/content",
+        "status": 200,
+        "requests": 2
+      },
+      {
+        "method": "GET",
+        "route": "/api/files/{id}/content",
+        "status": 404,
+        "requests": 1
+      },
+      {
+        "method": "GET",
+        "route": "/api/files/{id}/preview",
+        "status": 200,
+        "requests": 2
+      },
+      {
+        "method": "GET",
+        "route": "/api/sessions/{id}",
+        "status": 200,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/auth/register",
+        "status": 201,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions",
+        "status": 201,
+        "requests": 2
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions/{id}/files",
+        "status": 201,
+        "requests": 2
+      }
+    ]
+  },
+  {
+    "name": "Exact extent at end of sheet despite overstated dimensions",
+    "test": "test_complete_workbook_uses_actual_extent_even_when_declared_dimensions_are_larger",
+    "transport": "Uvicorn / TCP over loopback",
+    "provider": "not used",
+    "result": "passed",
+    "http": [
+      {
+        "method": "GET",
+        "route": "/api/files/{id}/content",
+        "status": 200,
+        "requests": 2
+      },
+      {
+        "method": "GET",
+        "route": "/api/files/{id}/preview",
+        "status": 200,
+        "requests": 2
+      },
+      {
+        "method": "POST",
+        "route": "/api/auth/register",
+        "status": 201,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions",
+        "status": 201,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions/{id}/files",
+        "status": 201,
+        "requests": 2
+      }
+    ]
+  },
+  {
+    "name": "Workbook bounds with unreliable dimensions",
+    "test": "test_understated_workbook_dimensions_only_report_an_observed_lower_bound",
+    "transport": "Uvicorn / TCP over loopback",
+    "provider": "not used",
+    "result": "passed",
+    "http": [
+      {
+        "method": "GET",
+        "route": "/api/files/{id}/content",
+        "status": 200,
+        "requests": 3
+      },
+      {
+        "method": "GET",
+        "route": "/api/files/{id}/preview",
+        "status": 200,
+        "requests": 3
+      },
+      {
+        "method": "POST",
+        "route": "/api/auth/register",
+        "status": 201,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions",
+        "status": 201,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions/{id}/files",
+        "status": 201,
+        "requests": 3
+      }
+    ]
+  },
+  {
+    "name": "Parallel approvals, cancellation, retry and cursor replay",
+    "test": "test_parallel_approvals_cancel_retry_and_replay_stay_in_their_own_session",
+    "transport": "Uvicorn / TCP over loopback",
+    "provider": "controlled worker (no provider call)",
+    "result": "passed",
+    "http": [
+      {
+        "method": "GET",
+        "route": "/api/runs/{id}",
+        "status": 200,
+        "requests": 5
+      },
+      {
+        "method": "GET",
+        "route": "/api/runs/{id}/events",
+        "status": 200,
+        "requests": 1
+      },
+      {
+        "method": "GET",
+        "route": "/api/runs/{id}/timeline",
+        "status": 200,
+        "requests": 5
+      },
+      {
+        "method": "GET",
+        "route": "/api/sessions/{id}",
+        "status": 200,
+        "requests": 2
+      },
+      {
+        "method": "POST",
+        "route": "/api/auth/register",
+        "status": 201,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/runs/{id}/approve",
+        "status": 200,
+        "requests": 2
+      },
+      {
+        "method": "POST",
+        "route": "/api/runs/{id}/approve",
+        "status": 404,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/runs/{id}/approve",
+        "status": 409,
+        "requests": 2
+      },
+      {
+        "method": "POST",
+        "route": "/api/runs/{id}/cancel",
+        "status": 200,
+        "requests": 1
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions",
+        "status": 201,
+        "requests": 2
+      },
+      {
+        "method": "POST",
+        "route": "/api/sessions/{id}/runs",
+        "status": 201,
+        "requests": 4
+      }
+    ]
+  }
+]

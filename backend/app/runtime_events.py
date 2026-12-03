@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -18,6 +19,11 @@ from agents.mcp import MCPToolCustomDataContext
 Emit = Callable[[str, dict], Awaitable[None]]
 _DISPLAY_LIMIT = 30_000
 _TRUNCATION_NOTICE = "\n\n[内容过长，显示已截断。]"
+# SDK Shell tools expose the process outcome in a header before program output.
+_SANDBOX_SHELL_EXIT = re.compile(
+    r"^Chunk ID: [^\n]+\nWall time: [^\n]+\nProcess exited with code (-?[0-9]+)\n"
+    r"(?:Process running with session ID [0-9]+\n)?(?:Original token count: [0-9]+\n)?Output:\n"
+)
 
 
 def mcp_tool_display_data(context: MCPToolCustomDataContext) -> dict:
@@ -203,13 +209,15 @@ class RuntimeEvents:
         if call_id not in self._calls:
             await self._start_tool(raw, agent_id, agent_name, parent_call_id)
         self._completed_calls.add(call_id)
+        kind = _get(raw, "type")
+        output = _get(raw, "output", "")
         payload = {
             **self._calls[call_id],
-            "output": _output(_get(raw, "output", ""), shell=_get(raw, "type") == "shell_call_output"),
+            "output": _output(output, shell=kind == "shell_call_output"),
         }
         status = _get(raw, "status")
-        if _get(raw, "type") == "shell_call_output" and status in (None, "completed"):
-            for chunk in _get(raw, "output", []) or []:
+        if kind == "shell_call_output" and status in (None, "completed"):
+            for chunk in output or []:
                 outcome = _get(chunk, "outcome", {})
                 exit_code = _get(outcome, "exit_code")
                 if _get(outcome, "type") == "timeout" or (
@@ -217,6 +225,15 @@ class RuntimeEvents:
                 ):
                     status = "failed"
                     break
+        elif (
+            kind == "function_call_output"
+            and payload["name"] in ("exec_command", "write_stdin")
+            and status in (None, "completed")
+            and isinstance(output, str)
+        ):
+            exit_header = _SANDBOX_SHELL_EXIT.match(output)
+            if exit_header:
+                status = "completed" if exit_header[1] == "0" else "failed"
         if _get(custom_data, "famsun_tool_status") == "failed":
             status = "failed"
         if status in ("completed", "failed", "error", "cancelled"):

@@ -24,7 +24,7 @@ import {
   toolOutput,
   type ToolPresentation,
 } from "../lib/toolPresentation";
-import { partitionTimeline } from "../lib/runTimeline";
+import { isChild, partitionTimeline } from "../lib/runTimeline";
 import "../styles/timeline.css";
 
 function ToolPayload({
@@ -197,10 +197,7 @@ function ProcessItem({
       className={`timeline-item timeline-${item.kind} ${item.parent_call_id ? "timeline-child" : ""}`}
       data-item-id={item.id}
     >
-      {(item.parent_call_id ||
-        (item.agent_id &&
-          item.agent_id !== "main" &&
-          item.agent_id !== "root")) && (
+      {isChild(item) && (
         <div className="timeline-agent">
           <Users size={12} />
           {item.agent_name ?? item.agent_id ?? "子助手"}
@@ -277,7 +274,7 @@ export function RunTimeline({
     (item) =>
       item.kind !== "text" ||
       (item.text.trim() &&
-        !(finalContent && item.text.trim() === finalContent.trim())),
+        (isChild(item) || item.text.trim() !== finalContent?.trim())),
   );
   const toolCount = process.filter((item) => item.kind === "tool").length;
   const pending =

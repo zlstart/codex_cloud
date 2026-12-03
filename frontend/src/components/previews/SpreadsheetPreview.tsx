@@ -18,26 +18,33 @@ export function SpreadsheetPreview({
   truncated?: boolean;
   showFormatNotice?: boolean;
 }) {
-  const [selected, setSelected] = useState(0);
-  const [page, setPage] = useState(0);
+  const [selection, setSelection] = useState({
+    sheetName: sheets[0]?.name,
+    page: 0,
+  });
   const scroll = useRef<HTMLDivElement>(null);
+  const selected = Math.max(
+    0,
+    sheets.findIndex((item) => item.name === selection.sheetName),
+  );
   const sheet = sheets[selected];
   const pageSize = 100;
   const pageCount = Math.max(
     1,
     Math.ceil((sheet?.rows.length || 0) / pageSize),
   );
+  const page =
+    sheet?.name === selection.sheetName
+      ? Math.min(selection.page, pageCount - 1)
+      : 0;
+  if (selection.sheetName !== sheet?.name || selection.page !== page)
+    setSelection({ sheetName: sheet?.name, page });
   const columns = Math.min(
     50,
     Math.max(0, ...(sheet?.rows.map((r) => r.length) || [])),
   );
-  const select = (index: number) => {
-    setSelected(index);
-    setPage(0);
-    scroll.current?.scrollTo(0, 0);
-  };
-  const changePage = (next: number) => {
-    setPage(next);
+  const select = (index: number, nextPage = 0) => {
+    setSelection({ sheetName: sheets[index].name, page: nextPage });
     scroll.current?.scrollTo(0, 0);
   };
   if (!sheet)
@@ -52,7 +59,7 @@ export function SpreadsheetPreview({
       <div className="sheet-tabs" role="tablist" aria-label="工作表">
         {sheets.map((item, index) => (
           <button
-            key={`${index}-${item.name}`}
+            key={item.name}
             role="tab"
             id={`sheet-tab-${index}`}
             aria-controls="sheet-panel"
@@ -163,7 +170,7 @@ export function SpreadsheetPreview({
             className="icon-button"
             aria-label="上一页数据"
             disabled={page === 0}
-            onClick={() => changePage(page - 1)}
+            onClick={() => select(selected, page - 1)}
           >
             <ChevronLeft size={16} />
           </button>
@@ -174,7 +181,7 @@ export function SpreadsheetPreview({
             className="icon-button"
             aria-label="下一页数据"
             disabled={page + 1 >= pageCount}
-            onClick={() => changePage(page + 1)}
+            onClick={() => select(selected, page + 1)}
           >
             <ChevronRight size={16} />
           </button>

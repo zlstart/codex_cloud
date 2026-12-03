@@ -14,6 +14,7 @@ const context = await browser.newContext();
 await context.addInitScript(() => {
   window.testSources = [];
   window.EventSource = class extends EventTarget {
+    static CLOSED = 2;
     constructor(url) {
       super();
       this.url = url;
@@ -52,6 +53,7 @@ const run = {
   created_at: now,
   updated_at: now,
 };
+const finalText = "最终核验结果：销售额增长 12%。";
 const userMessage = {
   id: "user-1",
   run_id: run.id,
@@ -114,7 +116,7 @@ await context.route("**/api/**", (route) => {
                 id: "final-1",
                 run_id: run.id,
                 role: "assistant",
-                content: "最终核验结果：销售额增长 12%。",
+                content: finalText,
                 created_at: now,
               },
             ]
@@ -178,7 +180,7 @@ try {
     }),
     record("text.completed", {
       item_id: "child",
-      text: "子助手完成了交叉核验。",
+      text: finalText,
       phase: "final",
       agent_id: "analyst",
       agent_name: "数据分析师",
@@ -283,7 +285,8 @@ try {
     record("run.completed", { final_item_ids: ["answer"] }),
   );
   await page
-    .getByText("最终核验结果：销售额增长 12%。", { exact: true })
+    .locator(".final-answer")
+    .getByText(finalText, { exact: true })
     .waitFor();
   assert.equal(await page.locator(".final-answer").count(), 1);
   assert.equal(
@@ -298,6 +301,20 @@ try {
     "History should paginate and reuse the reducer",
   );
   assert.equal(await page.locator('[data-item-id="intro"]').count(), 1);
+  const child = page.locator('[data-item-id="child"]');
+  assert.equal(
+    await child.count(),
+    1,
+    "A child result quoted verbatim in the final answer must retain its attributed history entry",
+  );
+  assert.equal(
+    await child.locator(".timeline-agent").innerText(),
+    "数据分析师",
+  );
+  assert.equal(
+    await child.locator(".timeline-commentary").innerText(),
+    finalText,
+  );
   assert.equal(await page.locator(".final-answer").count(), 1);
   await page.getByRole("button", { name: /执行过程.*2 个步骤/ }).click();
   assert.equal(await page.locator(".final-answer").isVisible(), true);

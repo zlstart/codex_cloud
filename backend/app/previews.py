@@ -471,11 +471,12 @@ def parse_document(handle, suffix: str) -> dict:
         try:
             truncated |= len(book.worksheets) > MAX_SHEETS
             for sheet in book.worksheets[:MAX_SHEETS]:
-                row_count, column_count = sheet.max_row or 0, sheet.max_column or 0
-                # Streaming writers can omit (or understate) the dimension tag.
+                declared_rows, declared_columns = sheet.max_row or 0, sheet.max_column or 0
+                # Streaming writers can omit or misstate the dimension tag.
                 # Iterate real XML rows, bounded by row/cell/text/worker limits.
                 sheet.reset_dimensions()
-                rows, display_rows, observed_rows = [], [], 0
+                rows, display_rows = [], []
+                observed_rows, column_count = 0, 0
                 limited = False
                 format_fallback = False
                 for row in sheet.iter_rows():
@@ -500,8 +501,13 @@ def parse_document(handle, suffix: str) -> dict:
                     rows.append(values)
                     display_rows.append(displays)
                     limited |= len(row) > MAX_COLUMNS
-                known_total = bool(row_count) or observed_rows == len(rows)
-                row_count = max(row_count, observed_rows)
+                row_count, known_total = observed_rows, True
+                if observed_rows > len(rows):
+                    # Stopped at the first unreturned row. A declared total at or
+                    # below that row cannot establish where the worksheet ends.
+                    row_count = max(declared_rows, observed_rows)
+                    known_total = declared_rows > observed_rows
+                    column_count = max(declared_columns, column_count)
                 limited |= row_count > len(rows) or column_count > MAX_COLUMNS or budget <= 0
                 sheets.append(
                     {

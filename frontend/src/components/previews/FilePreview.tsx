@@ -275,7 +275,7 @@ export function FilePreview({
           </div>
         )}
       <div
-        key={loadedVersion}
+        key={kind === "spreadsheet" || kind === "csv" ? kind : loadedVersion}
         className={`preview-body preview-kind-${kind}${kind === "image" ? " image-preview" : ""}`}
         aria-busy={loading}
       >

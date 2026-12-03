@@ -152,33 +152,38 @@ print(json.dumps({"rows": len(data), "total": int(data.output.sum()), "network":
                     await session.pty_exec_start("sleep 90", yield_time_s=0.1)
                     started.set()
                     await asyncio.Event().wait()
-            task = asyncio.create_task(running_task())
-            await asyncio.wait_for(started.wait(), 15)
-            task.cancel()
-            try:
-                await asyncio.wait_for(task, 25)
-            except asyncio.CancelledError:
-                pass
-            else:
-                raise AssertionError("Expected cancellation")
+            # Image/container startup uses the deployment's Docker timeout.
+            # Start measuring cancellation only after the PTY is running.
+            async with asyncio.TaskGroup() as group:
+                task = group.create_task(running_task())
+                startup_timeout = int(os.getenv("FAMSUN_DOCKER_TIMEOUT_SECONDS", "180"))
+                await asyncio.wait_for(started.wait(), startup_timeout + 15)
+                task.cancel()
+                try:
+                    await asyncio.wait_for(task, 25)
+                except asyncio.CancelledError:
+                    pass
+                else:
+                    raise AssertionError("Expected cancellation")
             assert_removed(client, chat_a)
             print("PASS: cancellation terminates native PTY and removes container")
             old_limit = os.environ.get("MAX_SESSION_MB")
             os.environ["MAX_SESSION_MB"] = "1"
             try:
-                async with asyncio.timeout(25):
-                    try:
-                        async with open_chat_sandbox(first, chat_id=chat_a, user_id="smoke-user") as session:
+                try:
+                    async with open_chat_sandbox(first, chat_id=chat_a, user_id="smoke-user") as session:
+                        async with asyncio.timeout(25):
                             await session.pty_exec_start(
                                 "python -c 'import time; "
                                 'open("outputs/quota.bin", "wb").truncate(2 * 1024 * 1024); '
                                 "time.sleep(90)'", yield_time_s=0.1,
                             )
                             await asyncio.Event().wait()
-                    except SandboxError as exc:
-                        assert "容量" in str(exc)
-                    else:
-                        raise AssertionError("Workspace quota did not interrupt the running command")
+                except SandboxError as exc:
+                    assert "容量" in str(exc)
+                    assert (first / "outputs/quota.bin").stat().st_size == 2 * 1024 * 1024
+                else:
+                    raise AssertionError("Workspace quota did not interrupt the running command")
                 assert_removed(client, chat_a)
                 print("PASS: aggregate quota stops native execution and removes container")
             finally:

@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-03",
+  "service": "FastAPI/Uvicorn",
+  "storage": "temporary SQLite + workspace on disk",
+  "browser": "Chromium 154.0.8037.57",
+  "httpMocks": false,
+  "modelCalls": 0,
+  "baseSuite": [
+    "browser first administrator registration",
+    "browser logout revokes session and password login succeeds",
+    "browser CSV upload, tabular preview and authorized download bytes",
+    "real skill creation and per-user disabled preference",
+    "two real accounts: list isolation, 8 foreign-resource denials, 3 admin denials and CSRF denial",
+    "refresh preserves authenticated session, pinned conversation and file",
+    "390px mobile navigation, file space, preview and no page overflow",
+    "no browser JavaScript exceptions"
+  ],
+  "restart": {
+    "previousProcess": "3310",
+    "newProcess": "6479",
+    "passed": "process restart preserves login cookie, pinned session, file bytes, skill preference and browser preview"
+  },
+  "browserChecks": [
+    {
+      "scenario": "mixed batch with one over-limit file",
+      "evidence": {
+        "limit": 1048576,
+        "rejectedBytes": 1048577,
+        "filesCreated": 0
+      }
+    },
+    {
+      "scenario": "exact-limit browser upload and download",
+      "evidence": {
+        "bytes": 1048576,
+        "sha256": "7db1aa74d6653860da72a7c7bc014480978d64c14c1b797264a019c150053d99"
+      }
+    },
+    {
+      "scenario": "same-name CSVs in two conversations preview and download independently",
+      "evidence": {
+        "filesPerSession": 2,
+        "sessionA": "a8f734e0282d8df291e7269802baf2499317abfbc238ff16ac067965755df9c2",
+        "sessionB": "fc8af0a4da0429fe12a81001c4b67a1d3f255140894a7292664bc19d9f87f03e"
+      }
+    },
+    {
+      "scenario": "refreshed global file search and source filters",
+      "evidence": {
+        "uploads": 2,
+        "outputs": 0
+      }
+    },
+    {
+      "scenario": "administrator saves settings and skill through UI, Markdown preview and disabled preference persist",
+      "evidence": {
+        "compaction": 30721
+      }
+    },
+    {
+      "scenario": "member sees team settings read-only and an independent skill preference",
+      "evidence": {
+        "administratorSkillEnabled": false,
+        "memberSkillEnabled": true,
+        "memberCanSaveSettings": false
+      }
+    },
+    {
+      "scenario": "same-tab logout and register second member clears previous member workspace",
+      "evidence": {
+        "sessions": 0,
+        "files": 0
+      }
+    },
+    {
+      "scenario": "page error and HTTP 5xx monitoring",
+      "evidence": {
+        "pageErrors": 0,
+        "serverErrors": 0
+      }
+    }
+  ],
+  "groupsPassed": 17
+}

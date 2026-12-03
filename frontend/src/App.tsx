@@ -92,6 +92,7 @@ function App() {
     preview,
     setPreview,
     removedArtifactIds,
+    deletedSessionIds,
     rename,
     setRename,
     renameValue,
@@ -350,7 +351,9 @@ function App() {
               <FilesView
                 key={`files-${user?.id}`}
                 user={user}
+                sessionFiles={detail?.files}
                 removedArtifactIds={removedArtifactIds}
+                deletedSessionIds={deletedSessionIds}
                 onAuth={() => setAuth(true)}
                 onPreview={setPreview}
                 onOpenSession={(id) => void selectSession(id)}
@@ -367,6 +370,7 @@ function App() {
               onPreview={setPreview}
               onDelete={setFileDeleting}
               uploading={uploading}
+              taskBusy={sending || runBusy}
             />
           )}
         </div>

@@ -40,13 +40,16 @@ const workbook = {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   url: "/api/files/f-preview-workbook/content",
 };
+const secondRows = Array.from({ length: 110 }, (_, i) => [
+  `Second row ${i + 1}`,
+]);
 let workbookPreview = {
   kind: "spreadsheet",
   truncated: false,
   sheets: ["First", "Second"].map((name) => ({
     name,
-    rows: [[`${name} sheet content`]],
-    total_rows: 1,
+    rows: name === "Second" ? secondRows : [[`${name} sheet content`]],
+    total_rows: name === "Second" ? secondRows.length : 1,
     total_columns: 1,
     truncated: false,
   })),
@@ -273,16 +276,56 @@ try {
   assert.deepEqual(errors, []);
   await page.screenshot({ path: `${artifacts}/preview-after-updates.png` });
 
-  // Replacing a multi-page preview must not leave a stale selection beyond
-  // the new revision's bounds after sheets or pages are removed.
+  // Keep the reader's place across live corrections, including sheet reordering.
   await page.getByRole("button", { name: "关闭弹窗", exact: true }).click();
   await page
     .getByRole("button", { name: `预览 ${workbook.name}`, exact: true })
     .click();
   await page.getByRole("tab", { name: "Second", exact: true }).click();
+  await page.getByRole("button", { name: "下一页数据" }).click();
   await page
-    .getByRole("cell", { name: "Second sheet content", exact: true })
+    .getByRole("cell", { name: "Second row 101", exact: true })
     .waitFor();
+  const selectedTab = page.getByRole("tab", { name: "Second", exact: true });
+  await selectedTab.focus();
+  workbookPreview.sheets = [
+    workbookPreview.sheets[0],
+    { ...workbookPreview.sheets[0], name: "Inserted" },
+    {
+      ...workbookPreview.sheets[1],
+      rows: [
+        ...secondRows.slice(0, 100),
+        ["Corrected row 101"],
+        ...secondRows.slice(101),
+      ],
+    },
+  ];
+  await page.evaluate((file) => window.emitPreviewRevision(file), workbook);
+  await page
+    .getByRole("cell", { name: "Corrected row 101", exact: true })
+    .waitFor({ timeout: 2000 });
+  assert.equal(await selectedTab.getAttribute("aria-selected"), "true");
+  assert.ok(
+    await selectedTab.evaluate((tab) => tab === document.activeElement),
+  );
+  await page.screenshot({
+    path: `${artifacts}/preview-preserved-workbook-page.png`,
+  });
+  // If the current page disappears, show the last remaining page of the same sheet.
+  workbookPreview.sheets[2] = {
+    ...workbookPreview.sheets[2],
+    rows: [["Remaining row"]],
+    total_rows: 1,
+  };
+  await page.evaluate((file) => window.emitPreviewRevision(file), workbook);
+  await page
+    .getByRole("cell", { name: "Remaining row", exact: true })
+    .waitFor({ timeout: 2000 });
+  assert.equal(
+    await page.getByRole("button", { name: "上一页数据" }).isDisabled(),
+    true,
+  );
+  // If the current sheet disappears, select an available sheet.
   workbookPreview = {
     ...workbookPreview,
     sheets: [
@@ -390,7 +433,7 @@ try {
   assert.deepEqual(errors, []);
   result = "passed";
   console.log(
-    "PASS: preview loads during revision bursts, retains content, converges to latest equal-size revision, aborts only on close, resets removed sheet selections, and initializes refreshed HTML frames with real layout",
+    "PASS: preview loads during revision bursts, converges to latest equal-size revision, preserves the selected sheet, page and keyboard focus, clamps removed pages/sheets, and initializes refreshed HTML with real layout",
   );
 } catch (error) {
   await page.screenshot({ path: `${artifacts}/preview-failure.png` });

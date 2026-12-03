@@ -79,7 +79,7 @@ PYTHONPATH=backend uv run python tests/docker_smoke.py
 - [文档总入口](docs/README.md)
 - [说明文档索引](docs/guides/README.md)
 - [按日期与批次归档的测试报告](docs/reports/README.md)
-- [最新测试：2026-11-04 运行稳定性、下载与真实三体](docs/reports/2026-11-04/runtime-stability/README.md)
+- [最新测试 · 2026-12-03 复杂任务与工作台回归](docs/reports/2026-12-03/complex-workflows/README.md)
 
 - [部署与运维](docs/guides/DEPLOYMENT.md)
 - [架构与运行边界](docs/guides/ARCHITECTURE.md)

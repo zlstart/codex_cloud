@@ -36,7 +36,7 @@ function identity(event: RunEvent) {
   };
 }
 
-function isChild(item: TimelineItem) {
+export function isChild(item: TimelineItem) {
   return (
     !!item.parent_call_id ||
     (!!item.agent_id && !["main", "root"].includes(item.agent_id))

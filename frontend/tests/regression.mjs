@@ -174,6 +174,79 @@ await page
   .waitFor();
 await page.getByRole("button", { name: "查看图表", exact: true }).click();
 await page.getByRole("dialog", { name: "chart.png" }).waitFor();
+await page.keyboard.press("Escape");
+
+// Keep the task-start response pending while the user prepares their next message.
+const nextStart = Promise.withResolvers();
+const activeRun = {
+  id: "next-run",
+  session_id: "b",
+  status: "running",
+  created_at: now,
+};
+await page.route("**/api/sessions/b/runs", async (route) => {
+  await nextStart.promise;
+  await json(route, activeRun, 201);
+});
+await page.route("**/api/runs/next-run/events?*", (route) =>
+  route.fulfill({ contentType: "text/event-stream", body: "retry: 30000\n\n" }),
+);
+const composer = page.getByRole("textbox", { name: "发送给丰尚助手的消息" });
+const rejected = Promise.withResolvers();
+await page.route(
+  "**/api/sessions/b/runs",
+  async (route) => {
+    await rejected.promise;
+    await json(route, { detail: "暂时无法启动任务" }, 503);
+  },
+  { times: 1 },
+);
+const firstRequest = page.waitForRequest("**/api/sessions/b/runs");
+await composer.press("Enter");
+await firstRequest;
+await composer.pressSequentially("include dates");
+rejected.resolve();
+await page.getByRole("alert").filter({ hasText: "暂时无法启动任务" }).waitFor();
+assert.equal(await composer.inputValue(), "乙会话保留草稿\n\ninclude dates");
+const submitted = page.waitForRequest("**/api/sessions/b/runs");
+await composer.press("Enter");
+await submitted;
+assert.ok(
+  await page.locator(".upload-drop").isDisabled(),
+  "uploads must wait for submission",
+);
+await composer.press("End");
+await composer.pressSequentially("Check totals");
+nextStart.resolve();
+const stop = page.getByRole("button", { name: "停止生成", exact: true });
+await stop.waitFor();
+assert.equal(
+  await composer.inputValue(),
+  "Check totals",
+  "preserve edits made during submission",
+);
+let cancellations = 0;
+await page.route("**/api/runs/next-run/cancel", (route) => {
+  cancellations++;
+  return json(route, { ...activeRun, status: "cancelled" });
+});
+await composer.press("End");
+await composer.press("Enter");
+await composer.pressSequentially("1");
+assert.equal(
+  cancellations,
+  0,
+  "Enter in a running task must never request cancellation",
+);
+assert.equal(await composer.inputValue(), "Check totals\n1");
+const cancelled = page.waitForResponse("**/api/runs/next-run/cancel");
+await stop.click();
+await cancelled;
+assert.equal(
+  cancellations,
+  1,
+  "only the explicit stop button should cancel the task",
+);
 await page.close();
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await mobile.route("**/api/auth/me", (route) =>
@@ -196,5 +269,5 @@ assert.equal(
 );
 await browser.close();
 console.log(
-  "PASS: mobile welcome/overflow, async session-switch draft isolation, remote-image privacy, inline artifact mapping, persisted execution history",
+  "PASS: mobile welcome/overflow, session-switch draft isolation, remote-image privacy, inline artifact mapping, persisted execution history, in-flight draft edits, explicit task cancellation",
 );

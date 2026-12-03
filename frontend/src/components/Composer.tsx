@@ -53,7 +53,7 @@ export function Composer({
       onDrop={(e) => {
         e.preventDefault();
         setDragging(false);
-        if (!busy) onUpload(Array.from(e.dataTransfer.files));
+        if (!busy && !uploading) onUpload(Array.from(e.dataTransfer.files));
       }}
     >
       {attachments.length > 0 && (
@@ -81,9 +81,10 @@ export function Composer({
           e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 190)}px`;
         }}
         onKeyDown={(e) => {
+          if (busy || uploading) return;
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
-            if (!uploading && (busy || value.trim())) onSend();
+            if (value.trim()) onSend();
           }
         }}
         placeholder={compact ? "继续你的想法…" : "有什么想一起完成的？"}
@@ -163,7 +164,11 @@ export function Composer({
         </div>
         <div className="send-controls">
           <span className="enter-hint" role={stopping ? "status" : undefined}>
-            {stopping ? "正在停止并清理任务…" : "Enter 发送"}
+            {stopping
+              ? "正在停止并清理任务…"
+              : busy || uploading
+                ? "可继续编辑草稿"
+                : "Enter 发送"}
           </span>
           <button
             className={`send-button ${busy ? "stop-button" : ""}`}

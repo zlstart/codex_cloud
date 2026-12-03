@@ -1,0 +1,9 @@
+{
+  "net_by_region": {
+    "East": 3000,
+    "North": 4998,
+    "South": 1450
+  },
+  "total_cents": 9448,
+  "unique_count": 6
+}

@@ -11,6 +11,7 @@ const browser = await chromium.launch({
 });
 const context = await browser.newContext();
 await context.addInitScript(() => {
+  if (new URL(location.href).searchParams.has("native-stream")) return;
   window.sources = [];
   window.EventSource = class extends EventTarget {
     constructor(url) {
@@ -57,6 +58,7 @@ const approvalGates = new Map();
 let terminal = false;
 let unavailable = false;
 let failures = 0;
+let detailGate;
 const json = (route, data, status = 200) =>
   route.fulfill({
     status,
@@ -86,6 +88,7 @@ await context.route("**/api/**", async (route) => {
     });
   if (path === "/api/sessions") return json(route, [session]);
   if (path === "/api/sessions/s1") {
+    if (detailGate) await detailGate;
     if (terminal && (unavailable || failures > 0)) {
       failures = Math.max(0, failures - 1);
       return json(route, { detail: "暂时无法读取会话" }, 503);
@@ -130,6 +133,21 @@ await context.route("**/api/**", async (route) => {
   return json(route, []);
 });
 const page = await context.newPage();
+async function retryDetail() {
+  // Keep a concurrent automatic retry from removing the manual retry button
+  // between Playwright's actionability check and the actual click.
+  const retry = page.getByRole("button", { name: "重试同步", exact: true });
+  await retry.waitFor();
+  const gate = Promise.withResolvers();
+  detailGate = gate.promise;
+  try {
+    await retry.click();
+    unavailable = false;
+  } finally {
+    detailGate = undefined;
+    gate.resolve();
+  }
+}
 try {
   await page.goto(process.env.FAMSUN_TEST_BASE_URL || "http://127.0.0.1:5173");
   await page
@@ -214,8 +232,7 @@ try {
   await page
     .getByRole("textbox", { name: "发送给丰尚助手的消息" })
     .fill("保留这个后续问题");
-  unavailable = false;
-  await page.getByRole("button", { name: "重试同步", exact: true }).click();
+  await retryDetail();
   await page.getByText("服务端最终结果", { exact: true }).waitFor();
   assert.equal(
     await page
@@ -253,6 +270,94 @@ try {
   );
   console.log(
     "PASS: delayed approval success/error isolation, terminal composer recovery, preserved final/draft, manual sync and automatic retry",
+  );
+
+  // Use Chromium's native EventSource. A temporary 503 on reconnect puts
+  // the source in CLOSED, where the browser no longer retries on its own.
+  const streamRequests = [];
+  terminal = false;
+  await page.route("**/api/runs/r1/events?*", async (route) => {
+    streamRequests.push(
+      new URL(route.request().url()).searchParams.get("after"),
+    );
+    if (streamRequests.length === 2)
+      return json(route, { detail: "服务暂时不可用" }, 503);
+    const frames =
+      streamRequests.length === 1
+        ? [[11, "text.delta", { item_id: "result", delta: "第一段" }]]
+        : [
+            [12, "text.delta", { item_id: "result", delta: "与第二段" }],
+            [13, "text.phase", { item_id: "result", phase: "final" }],
+            [14, "run.completed", { final_item_ids: ["result"] }],
+          ];
+    if (streamRequests.length > 2) {
+      terminal = true;
+      unavailable = true;
+    }
+    return route.fulfill({
+      contentType: "text/event-stream",
+      body:
+        "retry: 400\n\n" +
+        frames
+          .map(
+            ([id, type, data]) =>
+              `id: ${id}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`,
+          )
+          .join(""),
+    });
+  });
+  const nativeUrl = new URL(page.url());
+  nativeUrl.searchParams.set("native-stream", "1");
+  await page.goto(nativeUrl.href);
+  await page
+    .locator(".session-select")
+    .filter({ hasText: session.title })
+    .click();
+  await page.getByText("第一段", { exact: true }).waitFor();
+  await page
+    .getByText("连接暂时中断，正在恢复执行记录…", { exact: true })
+    .waitFor();
+  await page
+    .getByText("第一段与第二段", { exact: true })
+    .waitFor({ timeout: 10000 });
+  assert.deepEqual(streamRequests, ["0", "0", "11"]);
+  assert.equal(await page.locator(".stream-connection").count(), 0);
+  assert.equal(
+    await page.getByRole("button", { name: "停止生成", exact: true }).count(),
+    0,
+  );
+  await retryDetail();
+  await page.getByText("服务端最终结果", { exact: true }).waitFor();
+  assert.equal(await page.locator(".final-answer").count(), 1);
+  console.log(
+    "PASS: native EventSource resumes after EOF then HTTP 503 at the last processed cursor; complete text, terminal state and history are preserved",
+  );
+  terminal = false;
+  streamRequests.length = 0;
+  await page.clock.install({ time: new Date(now) });
+  await page.clock.pauseAt(new Date(Date.parse(now) + 60000));
+  const outage = page.waitForResponse(
+    (response) =>
+      response.url().includes("/r1/events?") && response.status() === 503,
+  );
+  await page
+    .locator(".session-select")
+    .filter({ hasText: session.title })
+    .click();
+  await outage;
+  await page.getByRole("button", { name: /新建对话/ }).click();
+  await page.clock.fastForward(60000);
+  assert.deepEqual(
+    streamRequests,
+    ["0", "0"],
+    "Leaving the run must cancel its pending reconnect",
+  );
+  assert.equal(
+    await page.locator(".stream-connection, .live-message").count(),
+    0,
+  );
+  console.log(
+    "PASS: leaving a disconnected run removes the connection notice and cancels the pending reconnect",
   );
 } finally {
   await browser.close();

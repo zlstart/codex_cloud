@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   File,
@@ -81,6 +81,7 @@ export function Workspace({
   onPreview,
   onDelete,
   uploading,
+  taskBusy,
 }: {
   files: Artifact[];
   onClose: () => void;
@@ -88,6 +89,7 @@ export function Workspace({
   onPreview: (f: Artifact) => void;
   onDelete: (f: Artifact) => void;
   uploading: boolean;
+  taskBusy: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const tabId = useId();
@@ -207,7 +209,7 @@ export function Workspace({
         <button
           className={`upload-drop ${drag ? "drag-over" : ""} ${files.length ? "upload-drop-small" : ""}`}
           onClick={() => input.current?.click()}
-          disabled={uploading}
+          disabled={uploading || taskBusy}
           onDragOver={(e) => {
             e.preventDefault();
             setDrag(true);
@@ -216,7 +218,7 @@ export function Workspace({
           onDrop={(e) => {
             e.preventDefault();
             setDrag(false);
-            if (!uploading && e.dataTransfer.files.length)
+            if (!uploading && !taskBusy && e.dataTransfer.files.length)
               onUpload(Array.from(e.dataTransfer.files));
           }}
         >
@@ -226,7 +228,7 @@ export function Workspace({
             <Upload size={23} strokeWidth={1.5} />
           )}
           <strong>{uploading ? "正在上传…" : "拖拽文件到这里"}</strong>
-          <span>或点击选择文件</span>
+          <span>{taskBusy ? "任务结束后可上传" : "或点击选择文件"}</span>
           <small>文档、表格、图片、代码</small>
         </button>
         <input
@@ -250,13 +252,17 @@ export function Workspace({
 }
 export function FilesView({
   user,
+  sessionFiles,
   removedArtifactIds,
+  deletedSessionIds,
   onAuth,
   onPreview,
   onOpenSession,
 }: {
   user: User | null;
+  sessionFiles?: Artifact[];
   removedArtifactIds?: ReadonlySet<string>;
+  deletedSessionIds: ReadonlySet<string>;
   onAuth: () => void;
   onPreview: (f: Artifact) => void;
   onOpenSession: (id: string) => void;
@@ -269,8 +275,22 @@ export function FilesView({
   const [filter, setFilter] = useState<"all" | "upload" | "output">("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const files =
-    loadedFiles?.userId === user?.id ? (loadedFiles?.files ?? []) : [];
+  // The account-wide request covers everything known when this view opened.
+  // Only session files added or replaced since then can augment its snapshot.
+  const [initialSessionFiles] = useState(() => new Set(sessionFiles));
+  const files = useMemo(() => {
+    if (!user || loadedFiles?.userId !== user.id) return [];
+    const byId = new Map(loadedFiles.files.map((file) => [file.id, file]));
+    for (const file of sessionFiles ?? []) {
+      if (initialSessionFiles.has(file)) continue;
+      const listed = byId.get(file.id);
+      if (!listed || listed.created_at <= file.created_at)
+        byId.set(file.id, file);
+    }
+    return [...byId.values()].sort((a, b) =>
+      b.created_at.localeCompare(a.created_at),
+    );
+  }, [user, loadedFiles, sessionFiles, initialSessionFiles]);
   useEffect(() => {
     const controller = new AbortController();
     setLoadedFiles(null);
@@ -293,6 +313,7 @@ export function FilesView({
   const shown = files.filter(
     (f) =>
       !removedArtifactIds?.has(f.id) &&
+      !deletedSessionIds.has(f.session_id) &&
       (filter === "all" || f.kind === filter) &&
       f.name.toLowerCase().includes(query.toLowerCase()),
   );

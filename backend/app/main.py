@@ -394,7 +394,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ):
                 raise HTTPException(409, "任务执行期间暂不能修改文件，请先停止任务")
         original = (file.filename or "未命名文件").replace("\\", "/").split("/")[-1]
-        name = re.sub(r"[\x00-\x1f\x7f]", "", original).strip(". ")[:180] or "未命名文件"
+        name = re.sub(r"[\x00-\x1f\x7f]", "", original).strip(". ") or "未命名文件"
         file_id = uid()
         workspace = service.workspace(user.id, session_id)
         # Linux limits filename bytes, not Unicode characters. Preserve a useful
@@ -402,6 +402,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         suffix = Path(name).suffix
         suffix = suffix if re.fullmatch(r"\.[A-Za-z0-9]{1,12}", suffix) else ""
         stem = name[: -len(suffix)] if suffix else name
+        stem = stem[: 180 - len(suffix)]
+        name = stem + suffix
         stored_name = stem.encode("utf-8")[: 220 - len(suffix)].decode("utf-8", errors="ignore") + suffix
         relative = f"uploads/{file_id}_{stored_name}"
         path = safe_path(workspace, relative, must_exist=False)

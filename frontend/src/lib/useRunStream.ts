@@ -59,10 +59,9 @@ export function useRunStream(
     liveState.current = current;
     setSnapshot({ ...current });
     setDisconnectedRun(null);
-    const source = new EventSource(
-      `/api/runs/${encodeURIComponent(runId)}/events?after=0`,
-      { withCredentials: true },
-    );
+    let source: EventSource;
+    let retryTimer: number | undefined;
+    let retryDelay = 1000;
     const valid = () => active && activeRun.current === runId;
     const handler = (event: Event) => {
       if (!valid()) return;
@@ -102,6 +101,7 @@ export function useRunStream(
       if (
         ["run.completed", "run.failed", "run.cancelled"].includes(message.type)
       ) {
+        active = false;
         source.close();
         callbacks.current.onTerminal(
           message.type,
@@ -110,16 +110,34 @@ export function useRunStream(
         );
       }
     };
-    for (const name of eventTypes) source.addEventListener(name, handler);
-    source.onopen = () => {
-      if (valid()) setDisconnectedRun(null);
-    };
-    source.onerror = () => {
-      if (valid()) setDisconnectedRun(runId);
-    };
+    function connect() {
+      if (!valid()) return;
+      source = new EventSource(
+        `/api/runs/${encodeURIComponent(runId)}/events?after=${current.timeline.cursor}`,
+        { withCredentials: true },
+      );
+      for (const name of eventTypes) source.addEventListener(name, handler);
+      source.onopen = () => {
+        if (!valid()) return;
+        retryDelay = 1000;
+        setDisconnectedRun(null);
+      };
+      source.onerror = () => {
+        if (!valid()) return;
+        setDisconnectedRun(runId);
+        // CONNECTING sources retry natively. A non-200 response can close
+        // the source permanently, so resume from our last applied event.
+        if (source.readyState === EventSource.CLOSED) {
+          retryTimer = window.setTimeout(connect, retryDelay);
+          retryDelay = Math.min(retryDelay * 2, 30000);
+        }
+      };
+    }
+    connect();
     return () => {
       active = false;
-      source.close();
+      window.clearTimeout(retryTimer);
+      source?.close();
     };
   }, [run?.id]);
 

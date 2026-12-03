@@ -1,0 +1,32 @@
+{
+  "orders": {
+    "P101": {
+      "net": 4900,
+      "missing": []
+    },
+    "P102": {
+      "net": 5000,
+      "missing": [
+        "director"
+      ]
+    },
+    "P103": {
+      "net": 5200,
+      "missing": [
+        "quote"
+      ]
+    },
+    "P104": {
+      "net": 1600,
+      "missing": [
+        "manager"
+      ]
+    },
+    "P105": {
+      "net": 5080,
+      "missing": []
+    }
+  },
+  "approved_total": 9980.0,
+  "rejected_total": 11800.0
+}

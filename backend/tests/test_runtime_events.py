@@ -361,6 +361,34 @@ async def test_successful_shell_ignores_error_like_stdout(recorder):
     assert events[-1][1]["status"] == "completed"
 
 
+@pytest.mark.parametrize(
+    ("name", "metadata", "body", "status", "expected"),
+    [
+        ("exec_command", "Process exited with code 127\n", "sh: 1: unzip: not found", None, "failed"),
+        ("write_stdin", "Process exited with code -9\nOriginal token count: 1\n", "", "completed", "failed"),
+        ("exec_command", "Process exited with code 0\n", "Process exited with code 127", None, "completed"),
+        ("write_stdin", "Process running with session ID 73\n", "Process exited with code 1", None, None),
+        ("exec_command", "", "Process exited with code 7", None, None),
+        ("exec_command", "Process exited with code 0\n", "", "cancelled", "cancelled"),
+        ("read_file", "Process exited with code 127\n", "", None, None),
+    ],
+)
+async def test_sandbox_function_result_uses_only_its_own_exit_header(
+    recorder, name, metadata, body, status, expected,
+):
+    events, adapter = recorder
+    await adapter.consume(item("tool_call_item", {"type": "function_call", "call_id": "call", "name": name}))
+    output = f"Chunk ID: 43a138\nWall time: 0.2938 seconds\n{metadata}Output:\n{body}"
+    result = {"type": "function_call_output", "call_id": "call", "output": output}
+    if status is not None:
+        result["status"] = status
+    await adapter.consume(item("tool_call_output_item", result))
+    kind, data = events[-1]
+    assert kind == "tool.completed"
+    assert data["output"] == output
+    assert data.get("status") == expected
+
+
 async def test_input_file_retains_identity_without_inline_file_bytes(recorder):
     events, adapter = recorder
     await adapter.consume(

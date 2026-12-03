@@ -1,0 +1,30 @@
+{
+  "nativeSdk": "0.24.0",
+  "modelCalls": 0,
+  "persisted": [
+    {
+      "name": "exec_command",
+      "status": "failed",
+      "header": "Chunk ID: 3be055\nWall time: 0.3490 seconds\nProcess exited with code 127",
+      "body": ""
+    },
+    {
+      "name": "exec_command",
+      "status": "completed",
+      "header": "Chunk ID: e09ddf\nWall time: 0.3712 seconds\nProcess exited with code 0",
+      "body": "Process exited with code 127"
+    },
+    {
+      "name": "exec_command",
+      "status": null,
+      "header": "Chunk ID: dbc170\nWall time: 0.2625 seconds\nProcess running with session ID 88481",
+      "body": ""
+    },
+    {
+      "name": "write_stdin",
+      "status": "failed",
+      "header": "Chunk ID: b38286\nWall time: 0.3646 seconds\nProcess exited with code 9",
+      "body": "finish"
+    }
+  ]
+}

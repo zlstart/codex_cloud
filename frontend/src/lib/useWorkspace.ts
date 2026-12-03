@@ -44,6 +44,9 @@ export function useWorkspace() {
   const [removedArtifactIds, setRemovedArtifactIds] = useState<
     ReadonlySet<string>
   >(() => new Set());
+  const [deletedSessionIds, setDeletedSessionIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [rename, setRename] = useState<Session | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [deleting, setDeleting] = useState<Session | null>(null);
@@ -178,6 +181,8 @@ export function useWorkspace() {
     setSettings(null);
     setPreview(null);
     setRemovedArtifactIds(new Set());
+    setDeletedSessionIds(new Set());
+    setMutating(false);
     setUser(next);
     setAuth(false);
     try {
@@ -376,6 +381,7 @@ export function useWorkspace() {
     const page = navigation.current;
     const content = draft.trim();
     const attachments = [...pending];
+    setDraft((current) => (current === draft ? "" : current));
     try {
       const id = await ensureSession(actor, page);
       if (!id) return;
@@ -394,7 +400,6 @@ export function useWorkspace() {
         activeId.current !== id
       )
         return;
-      setDraft("");
       setPending([]);
       setDetail((d) =>
         d && d.session.id === id
@@ -418,6 +423,9 @@ export function useWorkspace() {
       void refreshSessions().catch(() => {});
     } catch (e) {
       if (actor !== identity.current || page !== navigation.current) return;
+      setDraft((current) =>
+        current && current !== draft ? `${draft}\n\n${current}` : draft,
+      );
       setNotice(errorMessage(e));
       if (e instanceof ApiError && e.status === 401) setAuth(true);
     } finally {
@@ -432,9 +440,9 @@ export function useWorkspace() {
     }
     const activeRun =
       run && ["queued", "running", "awaiting_approval"].includes(run.status);
-    if (uploading || activeRun) {
+    if (uploading || sending || activeRun) {
       notify(
-        activeRun ? "任务运行期间请稍候再上传文件。" : "文件正在上传，请稍候。",
+        uploading ? "文件正在上传，请稍候。" : "任务启动或运行期间请稍候再上传文件。",
       );
       return;
     }
@@ -491,6 +499,8 @@ export function useWorkspace() {
       setUser(null);
       setPreview(null);
       setRemovedArtifactIds(new Set());
+      setDeletedSessionIds(new Set());
+      setMutating(false);
       setSettingOpen(false);
       setRename(null);
       setDeleting(null);
@@ -538,17 +548,21 @@ export function useWorkspace() {
   }
   async function deleteSession() {
     if (!deleting) return;
+    const actor = identity.current;
     setMutating(true);
     try {
       await api(`/sessions/${deleting.id}`, { method: "DELETE" });
+      if (actor !== identity.current) return;
+      setDeletedSessionIds((current) => new Set([...current, deleting.id]));
+      setPreview((file) => (file?.session_id === deleting.id ? null : file));
       setSessions((ss) => ss.filter((s) => s.id !== deleting.id));
       if (activeId.current === deleting.id) resetChat();
       setDeleting(null);
       notify("对话及关联文件已删除");
     } catch (e) {
-      notify(errorMessage(e));
+      if (actor === identity.current) notify(errorMessage(e));
     } finally {
-      setMutating(false);
+      if (actor === identity.current) setMutating(false);
     }
   }
   async function deleteFile() {
@@ -619,6 +633,7 @@ export function useWorkspace() {
     preview,
     setPreview,
     removedArtifactIds,
+    deletedSessionIds,
     rename,
     setRename,
     renameValue,
