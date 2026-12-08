@@ -1,0 +1,135 @@
+{
+  "fixture": "mocked API, real Chromium rendering",
+  "results": [
+    {
+      "label": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "welcome": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "inputFont": "14px"
+      },
+      "chat": {
+        "scrollWidth": 1440,
+        "bodyFont": "14px",
+        "scroll": 880,
+        "client": 880
+      },
+      "modal": {
+        "client": 678,
+        "scroll": 678,
+        "footerVisible": true
+      },
+      "capabilities": {
+        "width": 1180,
+        "scrollWidth": 1180
+      },
+      "errors": []
+    },
+    {
+      "label": "tablet",
+      "width": 1024,
+      "height": 768,
+      "welcome": {
+        "width": 1024,
+        "scrollWidth": 1024,
+        "inputFont": "14px"
+      },
+      "chat": {
+        "scrollWidth": 1024,
+        "bodyFont": "14px",
+        "scroll": 794,
+        "client": 794
+      },
+      "modal": {
+        "client": 678,
+        "scroll": 678,
+        "footerVisible": true
+      },
+      "capabilities": {
+        "width": 794,
+        "scrollWidth": 794
+      },
+      "errors": []
+    },
+    {
+      "label": "mobile",
+      "width": 390,
+      "height": 844,
+      "welcome": {
+        "width": 390,
+        "scrollWidth": 390,
+        "inputFont": "16px"
+      },
+      "chat": {
+        "scrollWidth": 390,
+        "bodyFont": "14px",
+        "scroll": 390,
+        "client": 390
+      },
+      "modal": {
+        "client": 360,
+        "scroll": 360,
+        "footerVisible": true
+      },
+      "capabilities": {
+        "width": 390,
+        "scrollWidth": 390
+      },
+      "errors": []
+    },
+    {
+      "label": "mobile-small",
+      "width": 320,
+      "height": 568,
+      "welcome": {
+        "width": 320,
+        "scrollWidth": 320,
+        "inputFont": "16px"
+      },
+      "chat": {
+        "scrollWidth": 320,
+        "bodyFont": "14px",
+        "scroll": 320,
+        "client": 320
+      },
+      "modal": {
+        "client": 290,
+        "scroll": 290,
+        "footerVisible": true
+      },
+      "capabilities": {
+        "width": 320,
+        "scrollWidth": 320
+      },
+      "errors": []
+    },
+    {
+      "label": "short",
+      "width": 1280,
+      "height": 600,
+      "welcome": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "inputFont": "13px"
+      },
+      "chat": {
+        "scrollWidth": 1280,
+        "bodyFont": "14px",
+        "scroll": 720,
+        "client": 720
+      },
+      "modal": {
+        "client": 678,
+        "scroll": 678,
+        "footerVisible": true
+      },
+      "capabilities": {
+        "width": 1020,
+        "scrollWidth": 1020
+      },
+      "errors": []
+    }
+  ]
+}

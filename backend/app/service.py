@@ -480,7 +480,12 @@ class RunService:
                 session_id=session.id,
                 run_id=run_id,
                 tracing_enabled=self.settings.tracing_enabled,
-                tracing_api_key=self.settings.tracing_api_key,
+                langfuse_public_key=self.settings.langfuse_public_key,
+                langfuse_secret_key=self.settings.langfuse_secret_key,
+                langfuse_base_url=self.settings.langfuse_base_url,
+                langfuse_project_id=self.settings.langfuse_project_id,
+                langfuse_public_base_url=self.settings.langfuse_public_base_url,
+                langfuse_environment=self.settings.langfuse_environment,
                 tracing_workflow_name=self.settings.tracing_workflow_name,
                 tracing_include_sensitive_data=self.settings.tracing_include_sensitive_data,
             )

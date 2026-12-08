@@ -61,6 +61,13 @@ export interface Settings {
   sandbox: { backend: string; available: boolean };
   limits: { max_upload_mb: number; max_turns: number };
   registration_enabled: boolean;
+  tracing?: {
+    provider: "langfuse";
+    status: "enabled" | "disabled" | "missing_key" | "unavailable";
+    sensitive_data: boolean;
+    workflow_name: string;
+    dashboard_url: string | null;
+  };
 }
 export interface Extension {
   id: string;
@@ -164,9 +171,10 @@ export interface TimelineState {
 }
 
 export interface RunTracing {
-  provider: "openai";
-  status: "enabled" | "disabled" | "missing_key";
+  provider: "langfuse" | "openai";
+  status: "enabled" | "disabled" | "missing_key" | "unavailable";
   trace_id: string | null;
+  url: string | null;
   workflow_name: string;
   sensitive_data: boolean;
 }

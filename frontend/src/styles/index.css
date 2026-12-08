@@ -18,9 +18,12 @@
   font-size: 14px;
   --navy: #101a27;
   --orange: #f7821b;
-  --muted: #8d98a8;
-  --border: #e4e9f1;
-  --surface: #f6f8fb;
+  --muted: #65758b;
+  --border: #dfe5ed;
+  --surface: #f5f7fa;
+  --text: #25364b;
+  --text-muted: #65758b;
+  --accent: #b6570c;
   --shadow: 0 20px 65px #10233820;
 }
 * {
@@ -216,6 +219,7 @@ a svg {
 .main-nav button.active {
   background: #253143;
   color: #f2f6fd;
+  box-shadow: inset 3px 0 0 var(--orange);
 }
 .main-nav button i {
   width: 4px;
@@ -230,7 +234,7 @@ a svg {
   align-items: center;
   justify-content: space-between;
   padding: 21px 11px 12px;
-  font-size: 11px;
+  font-size: 12px;
   color: #7d8ca1;
   letter-spacing: 0.5px;
 }
@@ -262,6 +266,9 @@ a svg {
 .session-row.selected {
   background: #1e2b3d;
 }
+.session-row.selected .session-select {
+  color: #f3f6fb;
+}
 .session-select {
   display: flex;
   align-items: center;
@@ -273,7 +280,7 @@ a svg {
   border: 0;
   color: #a8b7cb;
   padding: 12px 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .session-select > svg {
   color: #879bb7;
@@ -285,7 +292,7 @@ a svg {
   flex: 1;
 }
 .session-select small {
-  font-size: 9px;
+  font-size: 11px;
   color: #63778f;
   white-space: nowrap;
 }
@@ -347,20 +354,20 @@ a svg {
   align-items: center;
   text-align: center;
   padding: 42px 5px;
-  color: #52647c;
+  color: #95a6bc;
 }
 .history-empty > svg {
   margin-bottom: 6px;
 }
 .history-empty p {
-  font-size: 11px;
+  font-size: 12px;
   margin: 10px 0 8px;
-  color: #71829a;
+  color: #a6b5c8;
 }
 .history-empty span {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.7;
-  color: #4e627d;
+  color: #94a5bc;
 }
 .session-search {
   display: flex;
@@ -379,7 +386,7 @@ a svg {
   min-width: 0;
   background: none;
   border: 0;
-  font-size: 11px;
+  font-size: 13px;
 }
 .session-search input::placeholder {
   color: #6f829c;
@@ -400,7 +407,7 @@ a svg {
   padding: 20px 8px;
   background: none;
   color: #9aadc6;
-  font-size: 11px;
+  font-size: 12px;
 }
 .workspace-link > svg {
   margin-left: auto;
@@ -461,8 +468,8 @@ a svg {
 }
 .profile small {
   display: block;
-  font-size: 9px;
-  color: #6e829f;
+  font-size: 11px;
+  color: #9aabc2;
   margin-top: 6px;
   white-space: nowrap;
 }
@@ -471,11 +478,12 @@ a svg {
   justify-content: center;
   align-items: center;
   padding: 0;
-  width: 22px;
-  height: 28px;
+  width: 28px;
+  height: 32px;
+  flex-shrink: 0;
   background: none;
   border: 0;
-  color: #8ca0bb;
+  color: #a1b2c9;
 }
 .bottom-icon:hover {
   color: white;
@@ -493,7 +501,7 @@ a svg {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid #e1e7ef;
-  background: #fbfcfe;
+  background: #fff;
   padding: 0 27px;
   gap: 15px;
 }
@@ -523,7 +531,7 @@ a svg {
   font-weight: 300;
 }
 .breadcrumb-title {
-  color: #8490a2;
+  color: var(--text-muted);
   font-size: 12px;
   overflow: hidden;
   white-space: nowrap;
@@ -540,25 +548,25 @@ a svg {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 40px;
   border-radius: 7px;
   padding: 8px 13px;
   border: 1px solid transparent;
   background: none;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
 }
 .button.primary {
-  background: #f7821b;
+  background: #c45b0a;
   color: #fff;
-  border-color: #f7821b;
+  border-color: #c45b0a;
 }
 .button.primary:hover {
-  background: #e9720e;
-  border-color: #e9720e;
+  background: #ad4d05;
+  border-color: #ad4d05;
   box-shadow: 0 3px 10px #f7821b25;
 }
 .button.secondary {
@@ -576,7 +584,7 @@ a svg {
   color: #506076;
   min-height: 32px;
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .button.subtle:hover,
 .button.subtle.is-open {
@@ -597,11 +605,13 @@ a svg {
   background: #fff;
   min-height: 33px;
   padding: 7px 11px;
-  font-size: 11px;
+  font-size: 12px;
   color: #56657a;
 }
 .workspace-toggle.active {
-  color: #34455e;
+  color: #a84f0a;
+  background: #fff5eb;
+  border-color: #efcfb1;
 }
 .shortcut-button {
   display: flex;
@@ -649,7 +659,7 @@ a svg {
   flex: 1;
   min-width: 0;
   overflow: auto;
-  background: #f6f8fb;
+  background: var(--surface);
 }
 .chat-content {
   display: flex;
@@ -660,7 +670,9 @@ a svg {
 .welcome-screen {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
   width: 100%;
   padding: 0 32px;
 }
@@ -669,7 +681,8 @@ a svg {
   max-width: 780px;
   align-self: center;
   margin: auto 0;
-  padding: 35px 0 35px;
+  padding: 28px 0;
+  flex-shrink: 0;
 }
 .orb-wrap {
   height: 127px;
@@ -791,7 +804,7 @@ a svg {
   color: #162132;
 }
 .welcome-description {
-  color: #8994a6;
+  color: var(--text-muted);
   font-size: 14px;
   text-align: center;
   margin: 0 0 35px;
@@ -800,20 +813,20 @@ a svg {
 }
 .composer {
   background: #fff;
-  border: 1px solid #dbe3ef;
-  border-radius: 14px;
+  border: 1px solid #cfd9e5;
+  border-radius: 16px;
   padding: 18px 17px 14px;
-  box-shadow: 0 5px 15px #132d5203;
+  box-shadow: 0 6px 24px #1b345b08;
   position: relative;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 }
 .composer:focus-within {
-  border-color: #e8b47c;
+  border-color: #d88535;
   box-shadow:
-    0 0 0 3px #f7a85709,
-    0 5px 25px #19385904;
+    0 0 0 3px #efb16b20,
+    0 6px 24px #1b345b08;
 }
 .composer textarea {
   display: block;
@@ -829,7 +842,7 @@ a svg {
   color: #35455d;
 }
 .composer textarea::placeholder {
-  color: #8c99ad;
+  color: #738197;
 }
 .composer-bottom {
   display: flex;
@@ -936,7 +949,7 @@ a svg {
   border-radius: 6px;
   padding: 9px 10px;
   color: #6b7b92;
-  font-size: 11px;
+  font-size: 12px;
 }
 .tool-popover > button:hover {
   color: #e47b1c;
@@ -953,10 +966,10 @@ a svg {
   align-items: flex-start;
   gap: 9px;
   text-align: left;
-  background: #ffffffbb;
-  border: 1px solid #e8edf4;
-  border-radius: 10px;
-  padding: 14px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 12px;
   min-width: 0;
   position: relative;
 }
@@ -980,17 +993,17 @@ a svg {
 }
 .suggestions strong {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   margin: 3px 0 8px;
 }
 .suggestions small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.7;
-  color: #98a2b2;
-  white-space: nowrap;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 .suggestions > button > svg {
   position: absolute;
@@ -1010,10 +1023,11 @@ a svg {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-shrink: 0;
 }
 .welcome-footer > span {
-  font-size: 10px;
-  color: #a0aab9;
+  font-size: 12px;
+  color: var(--text-muted);
   letter-spacing: 0.2px;
 }
 .model-select {
@@ -1025,7 +1039,7 @@ a svg {
   padding: 8px 10px;
   background: #ffffffd9;
   color: #55657b;
-  font-size: 11px;
+  font-size: 12px;
   max-width: 240px;
 }
 .model-select > span {
@@ -1041,8 +1055,8 @@ a svg {
   color: #8a97aa;
 }
 .workspace-panel {
-  width: 284px;
-  min-width: 284px;
+  width: 300px;
+  min-width: 300px;
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -1064,17 +1078,17 @@ a svg {
   gap: 9px;
 }
 .workspace-panel > header h2 {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
   font-weight: 650;
 }
 .workspace-panel > header > div > svg {
   color: #7889a2;
-  display: none;
+  display: block;
 }
 .workspace-panel .count {
-  font-size: 10px;
-  color: #99a6b8;
+  font-size: 12px;
+  color: #5e6e84;
   background: #f0f3f8;
   border-radius: 4px;
   padding: 2px 5px;
@@ -1086,7 +1100,7 @@ a svg {
 }
 .workspace-empty {
   text-align: center;
-  padding-top: 84px;
+  padding-top: 52px;
 }
 .folder-art {
   height: 153px;
@@ -1178,9 +1192,9 @@ a svg {
   letter-spacing: 0.2px;
 }
 .workspace-empty p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.9;
-  color: #9aa5b5;
+  color: var(--text-muted);
   margin: 0 0 31px;
 }
 .upload-drop {
@@ -1193,7 +1207,7 @@ a svg {
   background: #fcfdff;
   border: 1px dashed #cfdae9;
   border-radius: 9px;
-  color: #7e90aa;
+  color: #5f738e;
   transition: all 0.2s;
   padding: 20px 10px;
 }
@@ -1202,17 +1216,17 @@ a svg {
   color: #73849f;
 }
 .upload-drop strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   margin-bottom: 8px;
 }
 .upload-drop > span {
-  font-size: 10px;
-  color: #9aa8bd;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 .upload-drop > small {
-  font-size: 9px;
-  color: #b1bbca;
+  font-size: 12px;
+  color: var(--text-muted);
   margin-top: 11px;
 }
 .upload-drop:hover,
@@ -1230,8 +1244,8 @@ a svg {
   gap: 7px;
   padding: 20px 20px;
   border-top: 1px solid #e5eaf2;
-  font-size: 10px;
-  color: #92a0b4;
+  font-size: 12px;
+  color: var(--text-muted);
   min-height: 58px;
 }
 .workspace-panel > footer > svg {
@@ -1260,20 +1274,22 @@ a svg {
 .file-tabs {
   display: flex;
   align-items: center;
-  gap: 19px;
-  padding: 20px 0 17px;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 0;
 }
 .file-tabs > button {
-  padding: 0 0 8px;
+  min-height: 40px;
+  padding: 6px 0;
   background: none;
   border: 0;
-  color: #9ca8b8;
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: 12px;
   border-bottom: 2px solid transparent;
 }
 .file-tabs > button.active {
-  color: #d87927;
-  border-color: #f8a356;
+  color: #ad510c;
+  border-color: #ed8b32;
 }
 .file-tile {
   display: flex;
@@ -1281,14 +1297,15 @@ a svg {
   align-items: center;
   min-width: 0;
   padding: 12px 10px;
-  border: 1px solid #e9edf4;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   background: #fff;
   margin-bottom: 9px;
   transition: border-color 0.2s;
 }
 .file-tile:hover {
-  border-color: #d3dce9;
+  border-color: #bfcddc;
+  background: #fafcfe;
 }
 .file-type {
   display: flex;
@@ -1314,21 +1331,22 @@ a svg {
   background: none;
   padding: 0;
   text-align: left;
+  min-height: 40px;
 }
 .file-tile-info strong {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
-  color: #4a5d78;
+  color: var(--text);
   max-width: 160px;
 }
 .file-tile-info small {
   display: block;
-  font-size: 9px;
-  color: #9aabbd;
+  font-size: 12px;
+  color: var(--text-muted);
   margin-top: 6px;
 }
 .file-remove {
@@ -1342,7 +1360,7 @@ a svg {
   opacity: 1;
 }
 .small-empty {
-  font-size: 11px;
+  font-size: 12px;
   color: #99a7b9;
   line-height: 1.8;
   text-align: center;
@@ -1423,9 +1441,9 @@ a svg {
   line-height: 1.4;
 }
 .page-heading p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.9;
-  color: #929fb0;
+  color: var(--text-muted);
   margin: 0;
 }
 .page-heading-icon {
@@ -1461,9 +1479,10 @@ a svg {
 .segmented > button {
   background: none;
   border: 0;
-  color: #8d9aaf;
+  color: #5d6f87;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
+  min-height: 36px;
   padding: 7px 12px;
 }
 .segmented > button.active {
@@ -1503,8 +1522,8 @@ a svg {
   align-items: center;
 }
 .file-table-head {
-  font-size: 10px;
-  color: #a4afbf;
+  font-size: 12px;
+  color: var(--text-muted);
   padding: 19px 12px 13px;
 }
 .file-table-row {
@@ -1512,7 +1531,7 @@ a svg {
   border-bottom: 1px solid #e6ecf3;
   background: transparent;
   transition: background 0.2s;
-  font-size: 11px;
+  font-size: 12px;
 }
 .file-table-row:hover {
   background: #ffffffad;
@@ -1531,23 +1550,23 @@ a svg {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 12px;
+  font-size: 13px;
   color: #526780;
 }
 .file-kind {
-  font-size: 9px;
-  color: #839dbb;
+  font-size: 11px;
+  color: #506c8d;
   background: #edf3fa;
   border-radius: 4px;
   padding: 4px 6px;
   width: max-content;
 }
 .file-kind.output {
-  color: #c08d5a;
+  color: #96591e;
   background: #fff1e4;
 }
 .muted {
-  color: #9ba8ba;
+  color: var(--text-muted);
 }
 .table-actions {
   display: flex;
@@ -1610,7 +1629,7 @@ a svg {
 .message {
   display: flex;
   gap: 14px;
-  margin-bottom: 34px;
+  margin-bottom: 38px;
 }
 .message-avatar {
   width: 29px;
@@ -1649,18 +1668,18 @@ a svg {
   margin-bottom: 10px;
 }
 .message-heading > strong {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: #4d607d;
+  color: var(--text);
 }
 .message-heading > span {
-  font-size: 9px;
-  color: #acb6c6;
+  font-size: 11px;
+  color: var(--text-muted);
 }
 .message-content {
-  font-size: 13px;
-  line-height: 1.95;
-  color: #405773;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 .message-content > p:first-child {
@@ -1740,6 +1759,10 @@ a svg {
 .user-content {
   white-space: pre-wrap;
   margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #e0e6ee;
+  border-radius: 12px;
+  background: #fff;
 }
 .message-actions {
   display: flex;
@@ -1760,21 +1783,21 @@ a svg {
   max-width: 850px;
   width: 100%;
   margin: 0 auto;
-  background: linear-gradient(transparent, #f6f8fb 14px);
+  background: linear-gradient(transparent, var(--surface) 14px);
 }
 .composer-compact {
   padding: 14px 15px 12px;
 }
 .composer-compact textarea {
   min-height: 44px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .chat-disclaimer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 9px;
-  color: #a4b0c1;
+  font-size: 11px;
+  color: var(--text-muted);
   padding: 11px 2px 0;
   gap: 14px;
 }
@@ -1784,7 +1807,7 @@ a svg {
   gap: 7px;
   background: none;
   border: 0;
-  font-size: 9px;
+  font-size: 11px;
   color: #8f9fb5;
   max-width: 200px;
   overflow: hidden;
@@ -1968,7 +1991,7 @@ a svg {
   margin-top: 15px;
 }
 .approval-actions > .button {
-  font-size: 10px;
+  font-size: 12px;
   min-height: 31px;
   padding: 6px 10px;
 }
@@ -2011,9 +2034,9 @@ a svg {
   letter-spacing: -0.2px;
 }
 .modal-header p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.9;
-  color: #98a3b5;
+  color: var(--text-muted);
   margin: 0;
 }
 .modal-header .icon-button {
@@ -2202,7 +2225,7 @@ a svg {
   border-bottom: 1px solid #e4eaf2;
 }
 .preview-modal .modal-header h2 {
-  font-size: 15px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .preview-body {
@@ -2241,11 +2264,11 @@ a svg {
   background: #fff;
 }
 .preview-footer > span {
-  font-size: 10px;
+  font-size: 11px;
   color: #9aacbf;
 }
 .preview-footer > .button {
-  font-size: 11px;
+  font-size: 12px;
 }
 .text-preview {
   margin: 0;
@@ -2387,16 +2410,16 @@ a svg {
     font-size: 38px;
   }
   .welcome-description {
-    font-size: 16px;
+    font-size: 14px;
   }
   .welcome-footer {
     max-width: 850px;
   }
   .suggestions strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .suggestions small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .suggestions > button {
     padding: 17px 13px;
@@ -2413,7 +2436,7 @@ a svg {
     min-height: 45px;
   }
   .workspace-empty {
-    padding-top: 120px;
+    padding-top: 64px;
   }
   .orb-wrap {
     margin-bottom: 36px;
@@ -2464,8 +2487,8 @@ a svg {
     gap: 9px;
   }
   .workspace-panel {
-    width: 250px;
-    min-width: 250px;
+    width: 280px;
+    min-width: 280px;
   }
   .workspace-scroll {
     padding-left: 16px;
@@ -2479,25 +2502,26 @@ a svg {
     letter-spacing: 0.7px;
   }
   .welcome-description {
-    font-size: 12px;
+    font-size: 14px;
   }
   .suggestions {
-    gap: 7px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .suggestions > button {
     padding: 12px 8px;
     gap: 7px;
-    flex-direction: column;
+    flex-direction: row;
   }
   .suggestions strong {
     margin-bottom: 5px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .suggestions small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .suggestions > button > svg {
-    display: block;
+    display: none;
     top: 21px;
     right: 10px;
   }
@@ -2511,10 +2535,10 @@ a svg {
     width: 18px;
   }
   .welcome-footer > span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .model-select {
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
     padding: 7px 8px;
   }
@@ -2531,7 +2555,7 @@ a svg {
     gap: 5px;
   }
   .bottom-icon {
-    width: 20px;
+    width: 26px;
   }
   .file-tile {
     padding: 10px 8px;
@@ -2543,11 +2567,11 @@ a svg {
     height: 32px;
   }
   .file-tile-info strong {
-    max-width: 140px;
-    font-size: 10px;
+    max-width: 160px;
+    font-size: 13px;
   }
   .file-tile-info small {
-    font-size: 8px;
+    font-size: 12px;
   }
 }
 @media (max-width: 1080px) {
@@ -2580,10 +2604,10 @@ a svg {
     display: none;
   }
   .suggestions strong {
-    font-size: 11px;
+    font-size: 13px;
   }
   .suggestions small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .workspace-toggle.active {
     background: #fff1e3;
@@ -2604,6 +2628,18 @@ a svg {
   }
 }
 @media (max-width: 800px) {
+  .button,
+  .send-button,
+  .attach-button,
+  .sidebar-collapse {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .bottom-icon {
+    width: 36px;
+    height: 40px;
+    flex-shrink: 0;
+  }
   .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -2644,6 +2680,8 @@ a svg {
   }
   .mobile-menu {
     display: flex;
+    width: 40px;
+    height: 40px;
   }
   .topbar {
     height: 60px;
@@ -2658,7 +2696,7 @@ a svg {
     font-size: 14px;
   }
   .breadcrumb-title {
-    font-size: 11px;
+    font-size: 12px;
     max-width: 180px;
   }
   .topbar-actions {
@@ -2688,7 +2726,7 @@ a svg {
     font-size: 32px;
   }
   .suggestions strong {
-    font-size: 11px;
+    font-size: 13px;
   }
   .main-content {
     width: 100%;
@@ -2703,21 +2741,28 @@ a svg {
     display: none;
   }
   .workspace-toggle {
-    height: 31px;
-    width: 33px;
+    height: 40px;
+    width: 40px;
     padding: 7px;
   }
   .file-tile-info strong {
-    font-size: 11px;
+    font-size: 13px;
   }
   .file-tile-info small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .file-remove {
     opacity: 1;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
   }
   .session-more {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     background: transparent;
     right: 3px;
   }
@@ -2725,19 +2770,25 @@ a svg {
     display: none;
   }
   .session-select > span {
-    padding-right: 15px;
+    padding-right: 30px;
   }
   .profile small {
-    font-size: 10px;
+    font-size: 11px;
   }
   .profile strong {
     font-size: 12px;
   }
   .composer-compact textarea {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 @media (max-width: 550px) {
+  .input,
+  .field input,
+  .search-field input,
+  .session-search input {
+    font-size: 16px;
+  }
   .topbar {
     padding: 0 12px;
   }
@@ -2746,7 +2797,7 @@ a svg {
   }
   .breadcrumb-title {
     max-width: 110px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .breadcrumb-slash {
     font-size: 12px;
@@ -2802,7 +2853,7 @@ a svg {
     margin-bottom: 12px;
   }
   .welcome-description {
-    font-size: 11px;
+    font-size: 14px;
     line-height: 1.9;
     white-space: normal;
     margin-bottom: 28px;
@@ -2814,10 +2865,11 @@ a svg {
   }
   .composer textarea {
     min-height: 70px;
-    font-size: 13px;
+    font-size: 16px;
   }
   .composer-compact textarea {
     min-height: 44px;
+    font-size: 16px;
   }
   .suggestions {
     grid-template-columns: repeat(2, 1fr);
@@ -2830,11 +2882,11 @@ a svg {
     gap: 9px;
   }
   .suggestions strong {
-    font-size: 11px;
+    font-size: 13px;
     margin: 2px 0 5px;
   }
   .suggestions small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .suggestion-icon {
     width: 28px;
@@ -2848,13 +2900,13 @@ a svg {
     gap: 8px;
   }
   .welcome-footer > span {
-    font-size: 8px;
+    font-size: 12px;
     max-width: 160px;
     text-align: right;
     line-height: 1.7;
   }
   .model-select {
-    font-size: 10px;
+    font-size: 12px;
     padding: 7px 8px;
     gap: 5px;
     max-width: 155px;
@@ -2909,7 +2961,7 @@ a svg {
     letter-spacing: -0.4px;
   }
   .page-heading p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .page-heading-icon {
     display: none;
@@ -2950,7 +3002,7 @@ a svg {
     gap: 9px;
   }
   .table-file-name > span:last-child {
-    font-size: 11px;
+    font-size: 13px;
   }
   .empty-state {
     padding: 55px 10px;
@@ -2959,7 +3011,7 @@ a svg {
     font-size: 15px;
   }
   .empty-state p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .message-list {
     padding: 25px 18px 16px;
@@ -2980,10 +3032,10 @@ a svg {
     margin-bottom: 8px;
   }
   .message-heading > strong {
-    font-size: 11px;
+    font-size: 13px;
   }
   .message-content {
-    font-size: 12px;
+    font-size: 14px;
   }
   .message-content h1 {
     font-size: 20px;
@@ -3001,11 +3053,11 @@ a svg {
     padding: 8px 15px 12px;
   }
   .chat-disclaimer {
-    font-size: 8px;
+    font-size: 11px;
     gap: 7px;
   }
   .chat-disclaimer > button {
-    font-size: 8px;
+    font-size: 11px;
     max-width: 125px;
   }
   .composer-bottom {
@@ -3018,7 +3070,7 @@ a svg {
     padding: 13px;
   }
   .approval-actions > .button {
-    font-size: 9px;
+    font-size: 12px;
     padding: 6px 8px;
   }
   .modal-backdrop {
@@ -3037,10 +3089,11 @@ a svg {
     font-size: 18px;
   }
   .modal-header p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .modal-header .icon-button {
-    width: 26px;
+    width: 40px;
+    height: 40px;
   }
   .auth-modal {
     padding: 27px 24px;
@@ -3053,7 +3106,7 @@ a svg {
     padding: 19px 19px 15px;
   }
   .preview-modal .modal-header h2 {
-    font-size: 13px;
+    font-size: 14px;
   }
   .preview-body {
     height: 65dvh;
@@ -3064,11 +3117,11 @@ a svg {
     gap: 10px;
   }
   .preview-footer > span {
-    font-size: 9px;
+    font-size: 11px;
     max-width: 190px;
   }
   .preview-footer > .button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 7px 10px;
   }
   .toast {
@@ -3088,7 +3141,7 @@ a svg {
     max-width: 180px;
   }
   .message-content table {
-    font-size: 10px;
+    font-size: 12px;
   }
   .message-content th,
   .message-content td {
@@ -3126,7 +3179,7 @@ a svg {
   }
   .welcome-description {
     margin-bottom: 23px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .composer textarea {
     min-height: 53px;
@@ -3191,14 +3244,6 @@ a svg {
   display: flex;
   align-items: center;
   gap: 7px;
-  background: none;
-  border: 0;
-  padding: 5px 0;
-  color: #8e9eb4;
-  font-size: 10px;
-}
-.history-toggle:hover {
-  color: #c88743;
 }
 .history-content {
   margin-top: 7px;
@@ -3301,27 +3346,27 @@ a svg {
     height: 45px;
   }
   .suggestions strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .suggestions small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .suggestions > button {
     min-height: 70px;
   }
   .composer textarea {
-    font-size: 14px;
+    font-size: 16px;
   }
   .composer .button.subtle {
     font-size: 12px;
-    min-height: 34px;
+    min-height: 40px;
   }
   .assistant-name {
     font-size: 14px;
   }
   .button {
     font-size: 12px;
-    min-height: 38px;
+    min-height: 40px;
   }
   .field,
   .admin-field {
@@ -3329,18 +3374,18 @@ a svg {
   }
   .field input,
   .input {
-    font-size: 14px;
+    font-size: 16px;
     min-height: 44px;
   }
   .profile strong {
     font-size: 13px;
   }
   .session-select {
-    font-size: 12px;
+    font-size: 13px;
     min-height: 44px;
   }
   .search-field input {
-    font-size: 13px;
+    font-size: 16px;
   }
   .auth-submit {
     font-size: 14px;

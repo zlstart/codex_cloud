@@ -1,58 +1,66 @@
-# OpenAI Traces
+# Langfuse 运行监控
 
-FAMSUN uses the tracing built into **OpenAI Python Agents SDK 0.24.0**. The Responses model can remain on a third-party provider. Trace export goes separately to OpenAI's tracing service; it does not change the model URL, model name, Responses protocol, model credentials or conversation history storage.
+FAMSUN 将 OpenAI Agents SDK 的原生运行、模型、工具、委派和审批追踪发送到 **Langfuse**。监控与正文采集均默认开启；显式设置 `false` 可以关闭。模型仍通过原有 Responses API 提供方执行，Langfuse 不接管模型请求，也不需要 OpenAI 追踪密钥。
 
-## Configuration
-
-Set these server environment variables and restart the service:
+## 配置
 
 ```dotenv
 AGENT_TRACING_ENABLED=true
-OPENAI_TRACING_API_KEY=<an OpenAI project API key>
-AGENT_TRACING_WORKFLOW_NAME=FAMSUN conversation
-AGENT_TRACING_INCLUDE_SENSITIVE_DATA=false
+AGENT_TRACING_INCLUDE_SENSITIVE_DATA=true
+AGENT_TRACING_WORKFLOW_NAME="FAMSUN conversation"
+LANGFUSE_PUBLIC_KEY=pk-lf-your-project-key
+LANGFUSE_SECRET_KEY=sk-lf-your-project-secret
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+LANGFUSE_PROJECT_ID=your-project-id
+LANGFUSE_TRACING_ENVIRONMENT=production
+# 可选：Docker 内部上报地址与浏览器访问地址不同时设置
+LANGFUSE_PUBLIC_BASE_URL=
 ```
 
-`AGENT_TRACING_ENABLED` defaults to `false`. An empty `OPENAI_TRACING_API_KEY` falls back to `OPENAI_API_KEY`; it **never** falls back to `AGENT_API_KEY`. Keep a third-party provider's credentials in `AGENT_API_KEY`. Tracing enabled without an OpenAI tracing key produces `missing_key` status and the agent still runs normally. `OPENAI_AGENTS_DISABLE_TRACING=1` or `true` also disables tracing. The SDK's programmatic `set_tracing_disabled(True)` is respected.
+`LANGFUSE_BASE_URL` 使用所选云区域或自托管地址。`LANGFUSE_PROJECT_ID` 是浏览器 `/project/<id>` 中的项目 ID；未设置时仍然上报，只是不生成直接链接。`LANGFUSE_PUBLIC_BASE_URL` 默认使用上报地址，必须是无凭据、查询参数和片段的 HTTP(S) 地址。项目密钥只留在服务端，不进入模型容器、API 响应或事件元数据。`AGENT_API_KEY`、`OPENAI_API_KEY`、旧 `OPENAI_TRACING_API_KEY` 均不会作为 Langfuse 密钥的回退。
 
-These options are server configuration, not editable model settings. Keys are not included in API settings, run events, trace metadata or the model's Docker workspace. Do not place a real key in the example file or commit it. Configure the key for the OpenAI project whose dashboard your operators can access.
+缺少任意 Langfuse 项目密钥时，事件状态为 `missing_key`，任务仍正常执行。服务端初始化失败时为 `unavailable`。`AGENT_TRACING_ENABLED=false`、`OPENAI_AGENTS_DISABLE_TRACING=1/true` 、`LANGFUSE_TRACING_ENABLED=false`、`OTEL_SDK_DISABLED=true` 或 SDK 的 `set_tracing_disabled(True)` 可禁用记录。配置在进程启动时加载，修改后需重启后端。
 
-## Data and lifecycle
+本地 Docker 部署与初始化见 [Langfuse 本地部署](LANGFUSE-LOCAL.md)。
 
-Each application run gets one stable `trace_<32 hex characters>` ID, derived from its opaque run ID. The SDK trace's `group_id` is the conversation ID. Metadata contains only `run_id`, `session_id` and `user_id`, which are application IDs rather than names or email addresses. The outer SDK `trace()` scope covers the main runner, specialist calls, approval waiting/resumption, and native cleanup. Multiple messages in the same conversation have separate traces sharing the conversation group.
+## 记录范围与隐私
 
-`trace_include_sensitive_data=False` is passed explicitly to the main and child `RunConfig`. Model and function-tool inputs/outputs are omitted by default. Structural information, such as agent/tool names, timings, span types and application IDs, is still exported. Enable `AGENT_TRACING_INCLUDE_SENSITIVE_DATA=true` only when intentionally sharing model and tool content with OpenAI Traces. The app's opt-in is independent of the SDK's environment default for sensitive capture.
+默认开启正文采集，Langfuse 能看到第三方 Responses 服务的模型输入、输出和工具参数、结果，方便逐轮分析复杂任务。需要隐藏正文时设置 `AGENT_TRACING_INCLUDE_SENSITIVE_DATA=false`：SDK 不记录正文，OpenInference 同时关闭输入、输出和调用参数采集；结构、时间、状态以及数值 token usage 继续保留。模型和工具正文可能包含用户上传内容，应按部署方的访问权限与保留策略管理 Langfuse 项目。
 
-SDK 0.24 Responses spans export response correlation IDs and usage rather than copying full model input/output into the OpenAI ingest payload. For third-party Responses endpoints, OpenAI cannot retrieve the model response from that provider. With sensitive capture disabled, the SDK also omits the third-party response ID. The dashboard can still show native workflow, timing, usage and tool spans; enabling sensitive capture does not guarantee third-party prompt/answer text will appear there. Native function-tool input/output capture follows the opt-in. No custom exporter is added to work around this SDK behavior.
+完整模型输入/输出以 JSON 各保存一次，不再将每条历史消息和工具 schema 重复展开为 OTel 属性，避免复杂任务挤掉默认 128 个属性预算中的身份、模型及用量。500 条历史消息和 200 个工具的回归覆盖完整正文与关键字段保留。
 
-The existing runtime uses a dedicated **thread and event loop per active run**, not a subprocess. The trace scope is created inside that worker and closes after native cleanup on success, failure or cancellation. The default SDK `BatchTraceProcessor` exports periodically on its own background thread and flushes on process exit, with the SDK's bounded five-second shutdown. Per-trace SDK export credentials avoid global key changes when workers overlap. No custom processor or exporter is required in production.
+SDK 在关闭正文后不提供模型名称；因此该模式仍有逐次 token 计量，但不会猜测子代理模型名称或自动计算模型成本。开启正文时使用提供方返回的模型名称，成本显示依赖 Langfuse 对该模型的价格配置。
 
-Export is best effort. The SDK logs delivery failures without changing a model result. We deliberately do not call synchronous `flush_traces()` at the end of each run: it has no deadline and could delay completion/cancellation for minutes during an OpenAI outage. Periodic background export and the SDK's process-exit flush preserve prompt task completion. Abrupt process termination can lose buffered spans. The app does not persist resumable run state across server restarts: its existing restart recovery marks active runs failed.
+应用元数据只包含不透明的 run/user/session ID，不写入用户邮箱、密码、cookie 或 API 密钥。错误根节点使用固定状态说明，不把提供方异常的原始内容再次写入追踪。模型/工具的正常内容采集遵循上述开关。
 
-## Run status and dashboard links
+## 生命周期与事件
 
-The existing owner-authorized SSE endpoint `/api/runs/{id}/events` and replay endpoint `/api/runs/{id}/timeline` include one durable `run.tracing` event:
+一个任务对应一个最终 **32 位十六进制 OTel trace ID**，按 run ID 稳定生成；内部 SDK trace ID 带 `trace_` 前缀。会话 ID 用于 Langfuse session 分组，user ID 与 environment 传播到全部子观察记录。一个外层上下文覆盖审批暂停、恢复和委派执行；上下文进入与退出均发生在任务 worker 内，避免不同线程或并发任务串线。
+
+Langfuse SDK 5.2.0 与 OpenInference Agents 2.8.6 将原生 SDK span 转换为 OTel 并后台批量上传。应用在启动时替换默认 OpenAI processors，**不会同时向 OpenAI Traces 上报**。OpenInference 2.8.6 未转换关闭正文后的 SDK `ResponseSpanData.usage`；应用的薄 processor 仅补充公开的数值 token 字段，不重建模型循环或读取隐藏正文。
+
+运行结束时不调用同步 `flush()`、`auth_check()` 或 `get_trace_url()`，所以监控服务故障不会阻塞正常结果和取消。后端关闭时先等待任务 worker 清理，再在线程中关闭监控客户端并排空队列。上传使用 SDK 的后台队列和 HTTP 超时；异常退出或断网时可能丢失尚未交付的记录。
+
+鉴权事件流与历史回放保留：
 
 ```json
 {
-  "provider": "openai",
+  "provider": "langfuse",
   "status": "enabled",
-  "trace_id": "trace_0123456789abcdef0123456789abcdef",
-  "url": "https://platform.openai.com/traces/trace?trace_id=trace_0123456789abcdef0123456789abcdef",
+  "trace_id": "0123456789abcdef0123456789abcdef",
+  "url": "https://cloud.langfuse.com/project/example/traces/0123456789abcdef0123456789abcdef",
   "workflow_name": "FAMSUN conversation",
-  "sensitive_data": false
+  "sensitive_data": true
 }
 ```
 
-`status` is `enabled`, `disabled` or `missing_key`. Disabled and missing-key events have `null` ID and URL. `enabled` means SDK recording/export is configured, **not** confirmation that OpenAI received the trace: the native exporter does not return delivery acknowledgements. The dashboard link requires the viewer's own OpenAI project access and may take time to populate. The event contains no credentials. Runs that fail initial model/runtime policy validation before execution may not create a tracing event; older runs have none.
+`enabled` 说明记录与导出已配置，不代表服务端已确认接收。Langfuse 中的记录可能稍后才可查询；验证应在明确截止时间内轮询 `GET /api/public/v2/observations?traceId=<32hex>` 并处理游标分页。查看正文和计量时附加 `fields=core,basic,io,model,usage,metrics,trace_context`，默认只返回核心与基本字段；`input` / `output` 返回 JSON 字符串。当前本地版本不提供旧 `/api/public/traces` 查询路由；该路由的 404 不能用作上报失败证据。追踪访问仍需要对应 Langfuse 项目权限。旧 OpenAI 追踪历史继续以原链接回放，新任务仅使用 Langfuse。
 
-## Verification and sources
+## 验证与官方依据
 
-Tests replace the SDK exporter with in-memory capture to verify native spans, one trace through approval resume, sensitive-data defaults and opt-in, separate model/export credentials, disabled/missing-key behavior and trace cleanup. API tests exercise the actual worker bridge and verify owner-only live/replayed links. Deterministic Responses fixtures do not constitute live provider or live OpenAI trace-delivery validation.
+`backend/tests/test_tracing.py` 使用真实 Agents、OpenInference、Langfuse SDK 与内存 OTel exporter；模型 Responses 是确定性 HTTP fixture，不冒充真实提供方验收。覆盖正文采集开关、token 计量、审批接受/拒绝、并发身份隔离、取消、流式运行及禁用状态。API 测试验证 worker 配置、事件回放和跨用户隔离；前端测试验证自托管链接与旧历史兼容。真实提供方和 Langfuse 部署验收另见本次测试报告。
 
-- [Official tracing guide](https://openai.github.io/openai-agents-python/tracing/)
-- [SDK 0.24 RunConfig](https://github.com/openai/openai-agents-python/blob/v0.24.0/src/agents/run_config.py)
-- [SDK trace creation and scoped export key](https://github.com/openai/openai-agents-python/blob/v0.24.0/src/agents/tracing/create.py)
-- [SDK batch processor and OpenAI exporter](https://github.com/openai/openai-agents-python/blob/v0.24.0/src/agents/tracing/processors.py)
-- [SDK tracing setup and process-exit cleanup](https://github.com/openai/openai-agents-python/blob/v0.24.0/src/agents/tracing/setup.py)
-- [SDK Responses tracing/redaction](https://github.com/openai/openai-agents-python/blob/v0.24.0/src/agents/models/openai_responses.py)
+- [Langfuse OpenAI Agents 集成](https://langfuse.com/integrations/frameworks/openai-agents)
+- [Agents SDK tracing 与自定义 processors](https://openai.github.io/openai-agents-python/tracing/)
+- [Langfuse Python SDK](https://github.com/langfuse/langfuse-python)
+- [OpenInference Agents instrumentation](https://github.com/Arize-ai/openinference/tree/main/python/instrumentation/openinference-instrumentation-openai-agents)

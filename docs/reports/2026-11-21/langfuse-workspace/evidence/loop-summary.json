@@ -1,0 +1,81 @@
+[
+  {
+    "event": "run.started",
+    "at": "2026-11-21T11:26:22.926305+00:00",
+    "data": {}
+  },
+  {
+    "event": "tool.started",
+    "at": "2026-11-21T11:26:40.805790+00:00",
+    "data": {
+      "name": "exec_command",
+      "call_id": "call_1315b1964c8f4a78ae519e97",
+      "agent_id": "main"
+    }
+  },
+  {
+    "event": "context.status",
+    "at": "2026-11-21T11:26:40.893504+00:00",
+    "data": {
+      "input_tokens": 7306,
+      "threshold": 32000,
+      "compaction_count": 0,
+      "agent_id": "main",
+      "status": "not_observed"
+    }
+  },
+  {
+    "event": "tool.completed",
+    "at": "2026-11-21T11:26:41.055184+00:00",
+    "data": {
+      "name": "exec_command",
+      "call_id": "call_1315b1964c8f4a78ae519e97",
+      "agent_id": "main"
+    }
+  },
+  {
+    "event": "tool.started",
+    "at": "2026-11-21T11:26:45.764815+00:00",
+    "data": {
+      "name": "exec_command",
+      "call_id": "call_6a0039a7225646d8b944790f",
+      "agent_id": "main"
+    }
+  },
+  {
+    "event": "context.status",
+    "at": "2026-11-21T11:26:45.823450+00:00",
+    "data": {
+      "input_tokens": 7677,
+      "threshold": 32000,
+      "compaction_count": 0,
+      "agent_id": "main",
+      "status": "not_observed"
+    }
+  },
+  {
+    "event": "tool.completed",
+    "at": "2026-11-21T11:26:45.987306+00:00",
+    "data": {
+      "name": "exec_command",
+      "call_id": "call_6a0039a7225646d8b944790f",
+      "agent_id": "main"
+    }
+  },
+  {
+    "event": "context.status",
+    "at": "2026-11-21T11:26:51.612146+00:00",
+    "data": {
+      "input_tokens": 8131,
+      "threshold": 32000,
+      "compaction_count": 0,
+      "agent_id": "main",
+      "status": "not_observed"
+    }
+  },
+  {
+    "event": "run.completed",
+    "at": "2026-11-21T11:27:02.103819+00:00",
+    "data": {}
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "README.md": "b65f289b2f3512a5622dad69ea6fac1007bd92ffc94f027b227c4d6e409e9a70",
+    "artifacts/monitoring-check.html": "e0880dfeb162586c767660df66b9d436b7f74a8d207ef389cb88eabdc2451fb2",
+    "evidence/backend-tests.txt": "26e491f757096868e2b9c25c74f528567fcbacd7a77ca426b0c6a19d1f8a206a",
+    "evidence/download-tests.txt": "d350b6c2c7100159b0f606931367ed0fb62f5988e8df36906e15f59c1162d3ab",
+    "evidence/initial-verification.json": "288d1141cae177a15f56c976154e797f07d2ab927c7f7c1b149b81c4aa51014f",
+    "evidence/local-deployment.json": "f597ba3c7e70115371a6e85a5ed673aa856effdd1fb364c3a92d02d2fe47907e",
+    "evidence/loop-summary.json": "eee4652b597f1c693d9fbed8dc51f8887b838d07a475087b0179fa7ce06b5e8f",
+    "evidence/report.json": "9c8b626fea1c71c818a361ca946b95ed3b0610fccb4f75f876780603d0073ed0",
+    "evidence/ui-layout.json": "989ca74ada060cca6503c5c3a750a2c2bcbd54c42f3e5345f73ea904085fd4aa",
+    "screenshots/desktop-chat.png": "ac9802a13ed97d28a1eb02c0f6df9b3bea0ec97b41b622bb6e54a27cd4dc3c75",
+    "screenshots/desktop-monitoring.png": "0e3b98bab4441a229712f76f7ff91f120ce434ef19673ab44182239f3e32e805",
+    "screenshots/html-preview.png": "5b57d3f67286b843485ad201789df17f8cd7174b8853e6442481f012fdbb737c",
+    "screenshots/langfuse-generation.png": "6e0449241ade44f015dd802a21b6ff3d69f41cf43383a0c5bec4c7c141a248e3",
+    "screenshots/langfuse-trace.png": "6925d04218817885242a33b34e6f74969bf98b4b25a499b992d8d0b73f4810c1",
+    "screenshots/live-run.png": "ae325b14ca889d0ce162f25e823d98a027efcd23876dec989bbac9638587d754",
+    "screenshots/mobile-capabilities.png": "e5a4427cf4ea5b91a2257a013cbd5037e59f8c46d1a8f9aef6e7c1bdb74802d0",
+    "screenshots/mobile-chat.png": "5373fe7a37b4a65dd64e2a4c2299bbfc026b1700b62a22ff1cee5621f8d610a8",
+    "screenshots/mobile-monitoring.png": "651c1f020e87ad91ce63911e9719aa6030239f1586ac297d9d5775ff78503cfc"
+  }
+}

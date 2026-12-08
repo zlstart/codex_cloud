@@ -44,7 +44,7 @@ Base URL 应为 API 根地址，不能带 `/responses` 等请求路径。运行�
 - **连续上下文**：`SQLiteSession` 保存消息和完整工具往返；原生压缩缩短模型上下文，`ToolOutputTrimmer` 在本地减少较早的大型工具输出。
 - **子代理**：通过 SDK `Agent.as_tool()` 委派任务，独立任务上下文、共享当前聊天沙箱；可配置指令、模型、轮数及使用的 Skills / MCP。
 - **有序过程与最终答复**：文字、工具、审批和子代理活动按事件顺序显示；执行过程可折叠，最终答案独立保留。持久化事件支持刷新后回放和 SSE 断线重连。
-- **OpenAI Traces**：可选启用 SDK 原生追踪，按用户、会话和运行关联；执行记录提供查看入口。追踪凭据与第三方模型配置独立，正文采集默认关闭，详见 [追踪配置](docs/guides/TRACING.md)。
+- **Langfuse 监控**：跟踪默认开启，配置项目凭据后通过 OpenInference 将 SDK 原生追踪导出到 Langfuse，按用户、会话和运行关联模型与工具；执行记录提供查看入口。追踪凭据与模型配置独立，正文采集默认开启，可显式关闭，支持云端与[本地部署](docs/guides/LANGFUSE-LOCAL.md)，详见 [追踪配置](docs/guides/TRACING.md)。
 - **文件预览**：表格数据、PDF 分页、Markdown、隔离交互 HTML、图片、代码高亮、DOCX 正文/表格/图片、PPTX 分页内容与简单布局，以及浏览器支持的音视频。所有格式均提供全屏/退出全屏；手机不支持原生全屏时自动铺满视口。复杂 Office 排版或不支持的内容保留授权下载入口。
 - **代码与文件展示**：工作空间支持全部文件、已上传和生成成果筛选；Markdown、代码文件和工具详情共享语法高亮、复制和滚动显示，长输出标明截断。
 - **能力编辑**：管理员创建、编辑、删除共享 Skills / MCP / 子代理；每位用户独立控制启用状态。远程 MCP 工具通过 SDK 原生审批机制先审批、后执行。
@@ -79,13 +79,15 @@ PYTHONPATH=backend uv run python tests/docker_smoke.py
 - [文档总入口](docs/README.md)
 - [说明文档索引](docs/guides/README.md)
 - [按日期与批次归档的测试报告](docs/reports/README.md)
-- [最新测试：2026-11-04 运行稳定性、下载与真实三体](docs/reports/2026-11-04/runtime-stability/README.md)
+- [最新测试：2026-11-21 工作台样式与 Langfuse](docs/reports/2026-11-21/langfuse-workspace/README.md)
+- [2026-11-04 运行稳定性、下载与真实三体](docs/reports/2026-11-04/runtime-stability/README.md)
 
 - [部署与运维](docs/guides/DEPLOYMENT.md)
 - [架构与运行边界](docs/guides/ARCHITECTURE.md)
 - [Skills / MCP / 子代理](docs/guides/EXTENSIONS.md)
 - [API 与事件契约](docs/guides/API.md)
-- [OpenAI Traces 配置与验证边界](docs/guides/TRACING.md)
+- [Langfuse 配置与验证边界](docs/guides/TRACING.md)
+- [本地 Langfuse 部署](docs/guides/LANGFUSE-LOCAL.md)
 - [SDK 能力复用审计](docs/guides/SDK-CAPABILITY-AUDIT.md)
 
 当前部署使用 **一个 API worker、一个应用副本**。不同用户和聊天可以并行运行，但同一聊天只允许一个活动任务。重启会将未完成任务标记为中断，不会自动重放可能有副作用的工具。横向扩容需要额外的持久任务队列、分布式调度和共享存储设计。

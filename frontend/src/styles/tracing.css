@@ -2,10 +2,20 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
   margin: 0 0 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--border, #dfe5ed);
+  border-radius: 8px;
+  background: var(--surface, #fff);
   color: var(--text-muted, #64748b);
   font-size: 12px;
+}
+.run-tracing > svg {
+  flex-shrink: 0;
+}
+.run-tracing[data-tracing-status="enabled"] > svg {
+  color: #28795b;
 }
 .run-tracing a {
   display: inline-flex;
@@ -23,5 +33,7 @@
   border-radius: 3px;
 }
 .run-tracing-detail {
+  margin-left: auto;
+  white-space: nowrap;
   font-size: 11px;
 }
